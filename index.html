@@ -111,6 +111,10 @@ textarea{min-height:70px;resize:vertical}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.qa .btn{white-space:normal;line-height:1.15;font-size:13.5px}
 .rv{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .owner{border:1.5px solid color-mix(in srgb,var(--lime) 55%,transparent)}
+.daynav{display:grid;grid-template-columns:46px 1fr 46px;gap:8px;margin-top:12px;align-items:center}
+.dlab{position:relative;margin:0;background:var(--card);border-radius:14px;min-height:46px;display:grid;place-items:center;color:var(--ink);font-size:15px;font-weight:700;text-transform:capitalize;box-shadow:var(--sh)}
+.dlab input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.btn:disabled{opacity:.35}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kv br{display:none}
 .kv span{display:block;font-size:12px;color:var(--mute);font-weight:600}.kv b{font-size:15px}
@@ -245,11 +249,14 @@ async function go(v,arg){if(v==='lead'&&S.view!=='lead')S.prev=S.view;S.view=v;i
 async function render(){
   if(S.view==='home'){await Promise.all([loadTasks(),loadCounts(),loadReviews()]);return renderHome()}
   if(S.view==='tasks'){await loadTasks();return renderTasks()}
-  if(S.view==='track'){await loadCounts();return renderTrack()}
+  if(S.view==='track'){if(isOwner()&&!S.team){const{data}=await sb.from('members').select('user_id,full_name').eq('active',true);S.team=data||[]}await loadCounts();return renderTrack()}
   if(S.view==='crm'){await loadLeads();return renderCRM()}
   if(S.view==='lead')return renderLead(S.lead);
   if(S.view==='more')return renderMore();
   if(S.view==='sales')return renderSales();
+  if(S.view==='scripts')return renderScripts();
+  if(S.view==='consults')return renderConsults();
+  if(S.view==='stats')return renderStats();
 }
 
 /* ---------- activity counters ---------- */
@@ -284,7 +291,8 @@ function bindReviews(){
   });
 }
 async function loadCounts(){
-  const{data}=await sb.from('activity_counts').select('metric,value').eq('user_id',S.user.id).eq('day',dayKey(Date.now()));
+  const day=S.view==='track'&&S.trackDay?S.trackDay:dayKey(Date.now()),uid=S.view==='track'&&S.trackUser?S.trackUser:S.user.id;
+  const{data}=await sb.from('activity_counts').select('metric,value').eq('user_id',uid).eq('day',day);
   S.counts=Object.fromEntries((data||[]).map(r=>[r.metric,r.value]));
 }
 const C=k=>S.counts?.[k]||0;
@@ -295,11 +303,17 @@ const SENT_GOAL=()=>GOALS.out+GOALS.fu;
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 function ring(v,max,size=108){const r=44,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);
   return `<svg class="ring" viewBox="0 0 108 108" style="width:${size}px;height:${size}px"><circle cx="54" cy="54" r="${r}" stroke="rgba(255,255,255,.12)"/><circle cx="54" cy="54" r="${r}" stroke="#ff8466" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/><text x="54" y="60" text-anchor="middle" fill="#f5f7ff" font-size="20" font-weight="800">${Math.round(p*100)}%</text></svg>`}
+const ctx=()=>({p_day:S.trackDay||dayKey(Date.now()),p_user:S.trackUser&&S.trackUser!==S.user.id?S.trackUser:null});
 function renderTrack(){
   const out=sentTotal(),rep=repTotal();
-  shell(`<h1>Брояч</h1><p class="mute">Отчитай съобщенията от Instagram. Записва се автоматично.</p>
+  const day=S.trackDay||dayKey(Date.now()),today=day===dayKey(Date.now());
+  const dname=new Intl.DateTimeFormat('bg-BG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(day+'T12:00Z'));
+  shell(`<h1>Брояч</h1>
+   <div class="daynav"><button class="btn" id="dprev" aria-label="Предишен ден">‹</button><label class="dlab"><span>${today?'Днес · ':''}${dname}</span><input type="date" id="dpick" value="${day}" max="${dayKey(Date.now())}"></label><button class="btn" id="dnext" aria-label="Следващ ден" ${today?'disabled':''}>›</button></div>
+   ${isOwner()&&S.team?.length>1?`<div class="filters">${S.team.map(t=>`<button class="chip ${(S.trackUser||S.user.id)===t.user_id?'on':''}" data-tu="${t.user_id}">${esc(t.user_id===S.user.id?'Аз':t.full_name)}</button>`).join('')}</div>`:''}
+   <p class="mute" style="margin:6px 0 0">${today?'Записва се автоматично.':'Редактираш минал ден. Записва се автоматично.'}</p>
    <div class="hero"><div class="ringrow">${ring(out,SENT_GOAL())}
-     <div><div class="lbl">Изпратени съобщения днес</div><div class="big" id="outbig">${out}<small> / ${SENT_GOAL()}</small></div></div></div>
+     <div><div class="lbl">Изпратени съобщения</div><div class="big" id="outbig">${out}<small> / ${SENT_GOAL()}</small></div></div></div>
     <div class="hstats"><div><b>${C('out_new')}</b><span>Нови</span></div><div><b>${C('fu_out')}</b><span>Follow-ups</span></div><div><b>${rep}</b><span>Отговори</span></div></div>
     <div class="hstats" style="margin-top:8px;grid-template-columns:1fr 1fr"><div><b>${pct(C('reply_new'),C('out_new'))}</b><span>Отговорили нови</span></div><div><b>${pct(C('reply_fu'),C('fu_out'))}</b><span>Отговорили след FU</span></div></div></div>
    ${METRICS.map(g=>`<h2>${g[1]}</h2><div class="card" style="padding:4px 16px">${g[2].map(m=>`<div class="ctr" data-m="${m[0]}"><div class="nm">${m[1]}${m[2]?`<small>${m[2]}</small>`:''}</div>
@@ -309,10 +323,14 @@ function renderTrack(){
     const m=row.dataset.m,inp=row.querySelector('input');
     const apply=async(fn,optimistic)=>{const prev=C(m);S.counts[m]=Math.max(0,optimistic);inp.value=S.counts[m];refreshHero();
       try{S.counts[m]=await rpc(fn.n,fn.a)}catch{S.counts[m]=prev}inp.value=S.counts[m];refreshHero()};
-    row.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(navigator.vibrate)navigator.vibrate(8);apply({n:'bump_count',a:{p_metric:m,p_delta:d}},C(m)+d)});
-    inp.onchange=()=>{const v=Math.max(0,parseInt(inp.value)||0);apply({n:'set_count',a:{p_metric:m,p_value:v}},v)};
+    row.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(navigator.vibrate)navigator.vibrate(8);apply({n:'bump_count',a:{p_metric:m,p_delta:d,...ctx()}},C(m)+d)});
+    inp.onchange=()=>{const v=Math.max(0,parseInt(inp.value)||0);apply({n:'set_count',a:{p_metric:m,p_value:v,...ctx()}},v)};
     inp.onfocus=()=>inp.select();
   });
+  const setDay=d=>{S.trackDay=d>=dayKey(Date.now())?null:d;render()};
+  $('#dprev').onclick=()=>setDay(addDaysFrom(day,-1));$('#dnext').onclick=()=>setDay(addDaysFrom(day,1));
+  $('#dpick').onchange=e=>e.target.value&&setDay(e.target.value);
+  document.querySelectorAll('[data-tu]').forEach(b=>b.onclick=()=>{S.trackUser=b.dataset.tu===S.user.id?null:b.dataset.tu;render()});
 }
 function refreshHero(){
   const out=sentTotal(),rep=repTotal();const h=$('.hero');if(!h)return;
@@ -645,17 +663,154 @@ async function renderMore(){
   }
   shell(`<h1>Още</h1>
    <div class="card"><b>${esc(S.me?.full_name)}</b><br><span>${esc(S.user.email)} · ${esc(S.me?.roles?.join(', '))}</span></div>
-   ${isOwner()?'<button class="btn pri full" id="gosales" style="margin-top:12px">Продажби и комисионни</button>':''}
+   <div class="qa" style="margin-top:12px">
+    ${isOwner()?'<button class="btn pri" data-go="stats">Статистика</button><button class="btn pri" data-go="sales">Продажби и комисионни</button>':''}
+    <button class="btn soft" data-go="consults">Консултации</button><button class="btn soft" data-go="scripts">Скриптове</button></div>
    ${team}
    <h2>Настройки</h2><div class="card"><label for="bl" style="margin-top:0">Линк за записване на консултация</label><input id="bl" value="${esc(localStorage.getItem('booking_link')||'')}" placeholder="https://calendly.com/…">
     <p class="mute" style="font-size:13px">Използва се в шаблоните като {link}.</p></div>
-   <h2>Скоро</h2><div class="card mute" style="font-size:14px">EOD отчет · Статистика · Скриптове · Консултации</div>
    <button class="btn full" id="lo" style="margin-top:18px">Изход</button>`);
   $('#bl').onchange=e=>{try{localStorage.setItem('booking_link',e.target.value.trim())}catch{};toast('Запазено')};
   $('#lo').onclick=()=>sb.auth.signOut();
-  $('#gosales')&&($('#gosales').onclick=()=>go('sales'));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   $('#invf')&&($('#invf').onsubmit=async e=>{e.preventDefault();await rpc('invite_member',{p_email:$('#ie').value,p_roles:['setter']});toast('Поканата е записана');renderMore()});
 }
+
+
+/* ---------- scripts library ---------- */
+const SCRIPTS=[
+ ['Първи контакт: последване',[
+  ['Тема','Хей, {name} 🤍 Благодаря ти, че ме последва! Темата за здравословното хранене и влизането във форма интересува ли те в момента?'],
+  ['Кое съдържание','Хей, {name} 🤍 Благодаря ти, че ме последва! Кое от съдържанието ми ти е най-интересно – храненето, тренировките или изграждането на по-добри навици?']]],
+ ['Първи контакт: like на видео/стори',[
+  ['Тема на видеото','Хей, {name} 🤍 Видях, че хареса видеото ми за [конкретна тема]. Темата актуална ли е и за теб в момента?'],
+  ['Конкретен проблем','Хей, {name} 🤍 Видях, че си харесала видеото за [конкретен проблем], явно ти е направило впечатление. Това нещо случва ли се и при теб?'],
+  ['Рийл','Здравей, {name} 🤍 Видях, че хареса рийла за [тема]. Любопитно ми е дали и ти се бориш с това в момента?'],
+  ['Ако темата не ѝ е интересна','Разбирам 😊 Благодаря ти, че ме подкрепи. Ако някога имаш въпрос по темата, насреща съм.']]],
+ ['Желан резултат',[
+  ['Основен въпрос','Какво би искала да промениш най-много в момента в [хранене/движение/това, което е казала]?'],
+  ['При неясна цел','Кое най-много искаш да промениш в момента: как изглеждаш, как се чувстваш или нещо друго?','Когато целта е абстрактна: „да се храня по-добре“.']]],
+ ['Текуща ситуация',[
+  ['Нормален ден','Как изглеждат храненето и движението ти в един нормален работен ден?'],
+  ['Най-трудна част','Коя част от деня ти е най-трудна?'],
+  ['Контрол','Кога най-често усещаш, че губиш контрол върху храненето?'],
+  ['Ако вече опитва','Какво успяваш да правиш добре в момента и къде ти е трудно?'],
+  ['Задълбочаване','Разкажи ми малко повече. Как изглежда това при теб през последната седмица?']]],
+ ['Продължителност',[
+  ['От колко време','От колко време искаш да промениш това?'],
+  ['Цикъл','От колко време започваш, спираш и после отново започваш?'],
+  ['Какво се случва','Какво обикновено се случва, когато решиш да започнеш?']]],
+ ['Трудности и предишни опити',[
+  ['Пречка','Какво според теб най-много ти пречи да го задържиш?'],
+  ['Пробвано','Какво си пробвала досега?'],
+  ['Какво липсваше','Какво ти липсваше: ясен план, лесни стъпки, подкрепа, проследяване или нещо друго?'],
+  ['„Нямам време“','Разбирам. Как изглежда един твой нормален ден?'],
+  ['„Пробвала съм всичко“','Кое беше последното нещо, което пробва? Колко време успя да го следваш?'],
+  ['„Нямам дисциплина“','Какво обикновено се случва между момента, в който започнеш, и момента, в който се отказваш?']]],
+ ['Преход',[
+  ['Обобщение','Значи искаш {goal}, но в момента [текуща ситуация]. Пробвала си [предишни опити], а най-често се проваляш заради {problem}. Правилно ли те разбирам?','Свържи целта, ситуацията и пречката с нейни думи.'],
+  ['Не ѝ липсва информация','От това, което ми казваш, не ти липсва информация. По-скоро ти липсва начин да я приложиш в реалното си ежедневие. Правилно ли те разбирам?'],
+  ['Прост план','Изглежда, че проблемът не е липса на желание, а липса на прост план и подкрепа, когато денят се обърка. Би ли казала, че това е основното?']]],
+ ['Проверка',[
+  ['Готовност','Ако имаш ясен план, който се вписва в ежедневието ти, готова ли си реално да го следваш?','При ниска готовност не убеждавай.']]],
+ ['Покана за консултация',[
+  ['Покана','Причината да те питам е, че доста от момичетата, с които работя, са били в подобна ситуация на твоята [опиши накратко ситуацията]. 🤍\n\nМисля, че би ти било полезно да се чуем на една безплатна консултация, да разгледаме малко по-подробно какво те затруднява и да видим какъв подход би бил най-подходящ за теб.\n\nЩе ти разкажа и каква подкрепа мога да ти предложа, ако имаш нужда от такава.\n\nКак ти звучи? 😊']]],
+ ['Колебания',[
+  ['Иска повече информация','Разбира се 😊 Кое най-много искаш да разбереш?'],
+  ['Как работиш','Най-кратко: работим върху храненето, движението и ежедневните навици с моя подкрепа. Кажи ми кое конкретно те интересува и ще ти отговоря.'],
+  ['Какво е разговорът','Това е онлайн разговор, в който първо разглеждаме какво се случва при теб и какво искаш да промениш. Ако виждам, че мога да ти помогна, ще ти обясня как работя. Ако не е подходящо, ще ти кажа директно.'],
+  ['Нямам време','Разбирам, няма проблем. Кога обикновено ти е по-спокойно - през седмицата след работно време или през уикенда?'],
+  ['Ще си помисля','Разбира се 😊 Ако ти изникне конкретен въпрос, пиши ми.'],
+  ['Колко струва','Да, предизвикателствата, с които работя, имат цена, но цената и всичко включено в различните варианти ги обсъждам лично на разговора, след като видим дали това изобщо е подходящо за теб. Самият разговор е безплатен и не те обвързва с нищо.','Не пращай цена в DM.']]],
+ ['Записване',[
+  ['Линк','Супер 🤍 Ето линка: {link}\n\nКато си избереш удобен час, драсни ми тук кой си запази, за да знам, че си ти.'],
+  ['След записване','Видях те 🤍 Записала си за [ден] от [час]. Разговорът е около [продължителност] и ще се проведе по [канал].\nПреди него ще ти изпратя кратко видео. Изгледай го, за да използваме времето ни основно за твоята ситуация.'],
+  ['Напомняне','Хей, {name} 🤍 Само ти напомням за разговора ни утре в [час]. Остава така, нали?'],
+  ['Пропуснат разговор','Хей, {name} 🤍 Не успяхме да се чуем в запазения час. Всичко наред ли е? Ако {goal} е още важно за теб, мога да ти изпратя линк да избереш нов час.']]],
+ ['Follow-ups',[
+  ['Без отговор, ~7-ми ден','Хей, {name} 🤍 Наскоро споделих едно видео за [тема] и реших, че може да ти е интересно. Оставям ти го тук. 😊'],
+  ['Спряла да пише · 1 (24–48ч)','Хей, {name} 🤍 Останахме си на темата за [конкретната ситуация]. Любопитно ми е какво мислиш за това, което си говорихме?'],
+  ['Спряла да пише · 2 (+7 дни)','Хей, {name} 🤍 Сетих се за нашия разговор и за това, което ми сподели относно {goal}. Как вървят нещата при теб тези дни?'],
+  ['Спряла да пише · 3 (~2 седм.)','Хей, {name} 🤍 Исках само да проверя дали {goal} все още е нещо, върху което искаш да работиш, или в момента имаш други приоритети?'],
+  ['Предложена консултация · 1','Хей, {name} 🤍 Успя ли да видиш предложението ми да се чуем? Има ли нещо, което би искала да разбереш предварително за самата консултация?'],
+  ['Предложена консултация · 2','Хей, {name} 🤍 Понеже ми сподели, че искаш {goal}, мисля, че разговорът ни може да ти даде малко повече яснота откъде да започнеш. Би ли ти било полезно да се чуем тази седмица?'],
+  ['Предложена консултация · 3','Хей, {name} 🤍 Не знам дали моментът е подходящ за теб, затова няма да те притеснявам повече. Ако решиш, че имаш нужда от насоки, насреща съм. 😊'],
+  ['Линк без час · 1 (24ч)','Хей, {name} 🤍 Успя ли да погледнеш свободните ми часове? Намери ли нещо удобно за теб?'],
+  ['Линк без час · 2 (+2 дни)','Хей, {name} 🤍 Ако не намираш удобен час в календара ми, кажи ми кога обикновено си свободна и ще проверя дали можем да се организираме по друг начин. 😊'],
+  ['Линк без час · 3 (+3–4 дни)','Хей, {name} 🤍 Само да проверя дали все още имаш желание да се чуем, или предпочиташ да го оставим за по-нататък?'],
+  ['Отложила · веднага','Разбирам те напълно. 🤍 Кога смяташ, че ще е по-подходящ момент за теб? Ако искаш, мога да ти пиша тогава.'],
+  ['Отложила · на датата','Хей, {name} 🤍 Как си? Бяхме си говорили преди известно време за {goal} и се разбрахме да се чуем отново около този период. Как вървят нещата при теб?'],
+  ['След празниците','Хей, {name} 🤍 Надявам се да си изкарала страхотни празници! Сетих се за нашия разговор и за желанието ти {goal}. Как се чувстваш в момента и актуално ли е все още за теб?']]]];
+function renderScripts(){
+  const q=(S.sq||'').toLowerCase();
+  const groups=SCRIPTS.map(g=>[g[0],g[1].filter(x=>!q||(x[0]+x[1]).toLowerCase().includes(q))]).filter(g=>g[1].length);
+  shell(`<button class="back" id="bk">‹ Още</button><h1 style="margin-top:10px">Скриптове</h1>
+   <div class="search"><input id="sq" placeholder="Търси в скриптовете" value="${esc(S.sq||'')}"></div>
+   <p class="mute" style="font-size:13px">{name}, {goal} и {link} се попълват сами в задачите. Текстът в [скоби] пиши сама.</p>
+   ${groups.map(g=>`<h2>${esc(g[0])}</h2>${g[1].map(x=>`<div class="task"><b style="font-size:14px">${esc(x[0])}</b>${x[2]?`<div class="mute" style="font-size:12.5px">${esc(x[2])}</div>`:''}<div class="msg">${esc(x[1])}</div>
+     <button class="btn soft full" style="margin-top:8px" data-cp="${esc(x[1])}">Копирай</button></div>`).join('')}`).join('')||'<div class="card empty">Нищо не е намерено.</div>'}`);
+  $('#bk').onclick=()=>go('more');
+  const sq=$('#sq');sq.oninput=()=>{S.sq=sq.value;const p=sq.selectionStart;renderScripts();const n=$('#sq');n.focus();n.setSelectionRange(p,p)};
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast('Копирано')}catch{toast('Неуспешно копиране')}});
+}
+
+/* ---------- consultations ---------- */
+async function renderConsults(){
+  const{data}=await sb.from('leads').select('*').in('status',['booked','attended','waiting','no_show','cancelled']).order('appointment_at',{ascending:true,nullsFirst:false});
+  const all=data||[],now=Date.now();
+  const up=all.filter(l=>l.status==='booked'&&(!l.appointment_at||new Date(l.appointment_at)>=now-2*36e5));
+  const past=all.filter(l=>!up.includes(l)).reverse();
+  const day=d=>new Intl.DateTimeFormat('bg-BG',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'}).format(new Date(d));
+  const card=l=>`<div class="task" data-lead="${l.id}" style="cursor:pointer"><div class="row"><div class="av">${initial(l)}</div>
+    <div class="who"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)}${l.goal?' · '+esc(l.goal):''}</span></div>
+    <div class="meta">${l.appointment_at?day(l.appointment_at)+'<br>'+fmtT(l.appointment_at):'без час'}</div></div>${pill(l.status)}</div>`;
+  shell(`<button class="back" id="bk">‹ Още</button><h1 style="margin-top:10px">Консултации</h1>
+   <h2>Предстоящи <small>${up.length}</small></h2>${up.map(card).join('')||'<div class="card empty">Няма записани консултации.</div>'}
+   ${past.length?`<h2>Минали <small>${past.length}</small></h2>${past.map(card).join('')}`:''}`);
+  $('#bk').onclick=()=>go('more');
+  document.querySelectorAll('[data-lead]').forEach(el=>el.onclick=()=>go('lead',el.dataset.lead));
+}
+
+/* ---------- owner statistics ---------- */
+async function renderStats(){
+  const P=S.statP||'7';
+  let from,to=addDays(0);
+  if(P==='7')from=addDays(-6);else if(P==='30')from=addDays(-29);else if(P==='month')from=to.slice(0,8)+'01';else{from=S.statFrom||addDays(-6);to=S.statTo||to}
+  const who=S.statWho||'all';
+  let cq=sb.from('activity_counts').select('day,user_id,metric,value').gte('day',from).lte('day',to);
+  let aq=sb.from('activities').select('milestone,meta,created_at,lead:leads(setter_id)').not('milestone','is',null).gte('created_at',sofiaToISO(from+'T00:00')).lt('created_at',sofiaToISO(addDaysFrom(to,1)+'T00:00'));
+  let sq=sb.from('sales').select('amount,setter_id,closed_at').gte('closed_at',sofiaToISO(from+'T00:00')).lt('closed_at',sofiaToISO(addDaysFrom(to,1)+'T00:00'));
+  if(who!=='all'){cq=cq.eq('user_id',who);sq=sq.eq('setter_id',who)}
+  const[{data:c},{data:a},{data:sl},{data:team}]=await Promise.all([cq,aq,sq,sb.from('members').select('user_id,full_name')]);
+  const acts=(a||[]).filter(x=>who==='all'||x.lead?.setter_id===who);
+  const M={};(c||[]).forEach(r=>M[r.metric]=(M[r.metric]||0)+r.value);
+  const k=x=>M[x]||0;const ms=x=>acts.filter(y=>y.milestone===x).length;
+  const out=k('out_new')+k('out_old')+k('out_follower'),fu=k('fu_out'),rn=k('reply_new')+k('reply_old')+k('reply_first'),rf=k('reply_fu');
+  const leads=ms('lead_from_outbound')+ms('inbound')+ms('imported'),prop=ms('proposed'),acc=ms('accepted'),link=ms('link_sent'),book=ms('booked'),att=ms('attended'),noshow=ms('no_show'),sales=(sl||[]).length,rev=(sl||[]).reduce((t,x)=>t+ +x.amount,0);
+  const funnel=[['Изпратени (нови + FU)',out+fu],['Отговори',rn+rf],['Lead-ове в CRM',leads],['Предложени консултации',prop],['Изпратени линкове',link],['Запазени консултации',book],['Проведени',att],['Продажби',sales]];
+  const mx=Math.max(1,...funnel.map(f=>f[1]));
+  const days={};(c||[]).forEach(r=>{const d=days[r.day]||(days[r.day]={});d[r.metric]=(d[r.metric]||0)+r.value});
+  const dk=Object.keys(days).sort().reverse();
+  const rate=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+  shell(`<button class="back" id="bk">‹ Още</button><h1 style="margin-top:10px">Статистика</h1>
+   <div class="filters">${[['7','7 дни'],['30','30 дни'],['month','Този месец'],['custom','Период']].map(x=>`<button class="chip ${P===x[0]?'on':''}" data-p="${x[0]}">${x[1]}</button>`).join('')}</div>
+   ${P==='custom'?`<div class="grid2" style="margin-top:6px"><input type="date" id="sf" value="${from}"><input type="date" id="st" value="${to}"></div>`:''}
+   <div class="filters"><button class="chip ${who==='all'?'on':''}" data-w="all">Целият екип</button>${(team||[]).map(t=>`<button class="chip ${who===t.user_id?'on':''}" data-w="${t.user_id}">${esc(t.full_name)}</button>`).join('')}</div>
+   <div class="hero"><div class="lbl">${fmtD(from+'T12:00Z')} – ${fmtD(to+'T12:00Z')}</div><div class="big">${out+fu}<small> съобщения</small></div>
+    <div class="hstats"><div><b>${rn+rf}</b><span>Отговори</span></div><div><b>${book}</b><span>Консултации</span></div><div><b>${money(rev)}</b><span>Оборот</span></div></div></div>
+   <h2>Фуния</h2><div class="card">${funnel.map((f,i)=>`<div class="goal" style="margin-top:${i?10:0}px"><span>${f[0]}</span><b>${f[1]}${i?` <span class="mute" style="font-weight:500">${pct(f[1],funnel[i-1][1])}</span>`:''}</b><div class="bar"><span style="width:${f[1]/mx*100}%"></span></div></div>`).join('')}</div>
+   <h2>Проценти</h2><div class="card"><div class="grid2">
+    ${rate('Отговорили нови',pct(rn,out))}${rate('Отговорили след FU',pct(rf,fu))}${rate('Общ response rate',pct(rn+rf,out+fu))}${rate('Отговор → CRM',pct(leads,rn+rf))}
+    ${rate('Предложени → записани',pct(book,prop))}${rate('Линк → записани',pct(book,link))}${rate('Show-up',pct(att,att+noshow))}${rate('Closing',pct(sales,att))}</div>
+    <p class="mute" style="font-size:12px;margin:10px 0 0">Оперативни съотношения за периода. Отговорите може да са на съобщения от предишни дни.</p></div>
+   <h2>По дни</h2><div class="card" style="padding:4px 16px">${dk.map(d=>{const x=days[d];const o=(x.out_new||0)+(x.out_old||0)+(x.out_follower||0);return `<div class="rv"><span><b>${new Intl.DateTimeFormat('bg-BG',{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'))}</b><br><span class="mute" style="font-size:13px">${o} нови · ${x.fu_out||0} FU · ${(x.reply_new||0)+(x.reply_old||0)+(x.reply_first||0)}+${x.reply_fu||0} отг.</span></span><button class="btn sm" data-ed="${d}">Редактирай</button></div>`}).join('')||'<div class="empty">Няма въведени дни.</div>'}</div>`);
+  $('#bk').onclick=()=>go('more');
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.statP=b.dataset.p;renderStats()});
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.statWho=b.dataset.w;renderStats()});
+  $('#sf')&&($('#sf').onchange=e=>{S.statFrom=e.target.value;renderStats()});$('#st')&&($('#st').onchange=e=>{S.statTo=e.target.value;renderStats()});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{S.trackDay=b.dataset.ed;if(who!=='all')S.trackUser=who;go('track')});
+}
+const addDaysFrom=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 
 /* ---------- boot ---------- */
 async function boot(session){
