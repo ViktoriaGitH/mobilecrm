@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1630a0">
+<meta name="theme-color" content="#5b21b6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Setter">
@@ -15,15 +15,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday work tool, calm and premium
-   IDEA a fitness tracker: deep blue band, cool airy surfaces, big friendly numbers
+   IDEA a fitness tracker: deep violet band, cool airy surfaces, big friendly numbers
    PICTURE the outbound ring + counters, drawn large on Today and Tracker
-   COLOUR forest #1630a0, sage #dfeee4, lime accent #ff8466, white cards
+   COLOUR forest #5b21b6, sage #dfeee4, lime accent #ff8466, white cards
    TYPE Onest 800 display + Onest text
    LAYOUT single column phone-first; floating pill nav; desktop centres at 640px */
 :root{color-scheme:light dark;
---bg:light-dark(#f3f5fb,#0b0e18);--card:light-dark(#ffffff,#131828);--card2:light-dark(#f5f7fc,#181d2e);--ink:light-dark(#0f1630,#eaedf7);--mute:light-dark(#66708a,#949cb5);
---line:light-dark(#e3e7f2,#252b40);--field-line:light-dark(#c9d1e6,#38405c);--brand:light-dark(#1630a0,#a9bfff);--brandbg:#1630a0;--onbrand:#f5f7ff;--soft:light-dark(#e8edff,#1a2140);--lime:#ff8466;--red:light-dark(#d23f2f,#ff8a7a);
---sh:light-dark(0 1px 2px rgba(20,30,80,.04),0 0 0 transparent);--sh2:light-dark(0 10px 30px -12px rgba(20,30,80,.18),0 10px 30px -12px rgba(0,0,0,.6));
+--bg:light-dark(#f7f4fc,#100b18);--card:light-dark(#ffffff,#191325);--card2:light-dark(#faf7fe,#21182e);--ink:light-dark(#1c1030,#eaedf7);--mute:light-dark(#716683,#a597b8);
+--line:light-dark(#ebe4f4,#30253f);--field-line:light-dark(#d6c9e8,#45385c);--brand:light-dark(#5b21b6,#d4b8ff);--brandbg:#5b21b6;--onbrand:#faf5ff;--soft:light-dark(#f1e8ff,#2a1a45);--lime:#ff8466;--red:light-dark(#d23f2f,#ff8a7a);
+--sh:light-dark(0 1px 2px rgba(60,20,110,.04),0 0 0 transparent);--sh2:light-dark(0 10px 30px -12px rgba(60,20,110,.18),0 10px 30px -12px rgba(0,0,0,.6));
 --s-grey:light-dark(#6b7570,#a5afaa);--s-blue:light-dark(#2463b0,#8ab8ef);--s-orange:light-dark(#b8650a,#f3b25c);--s-purple:light-dark(#7a3fb0,#c49af0);--s-green:light-dark(#18804a,#7fd6a3);--s-red:light-dark(#c8382a,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@ h2 small{font-weight:600;color:var(--mute);font-size:13px;background:var(--card)
 .logo{display:flex;gap:9px;align-items:center;font-weight:800;letter-spacing:-.02em;font-size:18px}
 .logo i{width:32px;height:32px;border-radius:10px;background:var(--brandbg);display:grid;place-items:center;color:var(--lime);font-style:normal;font-size:16px}
 .card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh)}
-.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#5b86ff 0%,transparent 55%),linear-gradient(160deg,#2149d1,#132a8f);color:var(--onbrand);border-radius:28px;padding:20px;margin-top:16px;box-shadow:var(--sh2)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#c084fc 0%,transparent 55%),linear-gradient(160deg,#7c3aed,#4c1d95);color:var(--onbrand);border-radius:28px;padding:20px;margin-top:16px;box-shadow:var(--sh2)}
 .hero .lbl{font-size:13px;opacity:.75}
 .hero .big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .hero .big small{font-size:20px;opacity:.6;font-weight:600;letter-spacing:0}
@@ -80,7 +80,7 @@ nav button.on{color:var(--brand);background:var(--soft)}
 nav svg{width:22px;height:22px}
 nav .add{padding:0}
 nav .add i{width:54px;height:54px;border-radius:19px;background:var(--brandbg);color:var(--lime);display:grid;place-items:center;font-size:30px;font-style:normal;font-weight:400}
-.sheet-bg{position:fixed;inset:0;background:rgba(8,12,30,.45);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,8,35,.45);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{background:var(--card);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
 .sheet h3{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}
@@ -98,7 +98,7 @@ textarea{min-height:70px;resize:vertical}
 .seg .chip.on{background:var(--card);color:var(--brand);box-shadow:var(--sh2)}
 .warnbox{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);border-radius:14px;padding:11px;font-size:14px;margin-top:10px}
 .okbox{background:var(--soft);color:var(--brand);border-radius:14px;padding:11px;font-size:14px;margin-top:10px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:#0f1630;color:#fff;border-radius:16px;padding:12px 16px;display:flex;gap:14px;align-items:center;z-index:20;font-size:14px;max-width:92vw;box-shadow:var(--sh2);animation:up .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:#1c1030;color:#fff;border-radius:16px;padding:12px 16px;display:flex;gap:14px;align-items:center;z-index:20;font-size:14px;max-width:92vw;box-shadow:var(--sh2);animation:up .2s}
 .toast button{background:none;border:0;color:var(--lime);font-weight:800;cursor:pointer}
 .search{margin-top:14px}
 .filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
@@ -302,7 +302,7 @@ const repTotal=()=>C('reply_new')+C('reply_old')+C('reply_fu')+C('reply_first');
 const SENT_GOAL=()=>GOALS.out+GOALS.fu;
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 function ring(v,max,size=108){const r=44,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);
-  return `<svg class="ring" viewBox="0 0 108 108" style="width:${size}px;height:${size}px"><circle cx="54" cy="54" r="${r}" stroke="rgba(255,255,255,.12)"/><circle cx="54" cy="54" r="${r}" stroke="#ff8466" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/><text x="54" y="60" text-anchor="middle" fill="#f5f7ff" font-size="20" font-weight="800">${Math.round(p*100)}%</text></svg>`}
+  return `<svg class="ring" viewBox="0 0 108 108" style="width:${size}px;height:${size}px"><circle cx="54" cy="54" r="${r}" stroke="rgba(255,255,255,.12)"/><circle cx="54" cy="54" r="${r}" stroke="#ff8466" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/><text x="54" y="60" text-anchor="middle" fill="#faf5ff" font-size="20" font-weight="800">${Math.round(p*100)}%</text></svg>`}
 const ctx=()=>({p_day:S.trackDay||dayKey(Date.now()),p_user:S.trackUser&&S.trackUser!==S.user.id?S.trackUser:null});
 function renderTrack(){
   const out=sentTotal(),rep=repTotal();
