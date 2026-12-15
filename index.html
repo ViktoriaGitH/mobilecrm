@@ -22,7 +22,7 @@
    LAYOUT single column phone-first; floating pill nav; desktop centres at 640px */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5fb,#0b0e18);--card:light-dark(#ffffff,#131828);--card2:light-dark(#f5f7fc,#181d2e);--ink:light-dark(#0f1630,#eaedf7);--mute:light-dark(#66708a,#949cb5);
---line:light-dark(#e3e7f2,#252b40);--brand:light-dark(#1630a0,#a9bfff);--brandbg:#1630a0;--onbrand:#f5f7ff;--soft:light-dark(#e8edff,#1a2140);--lime:#ff8466;--red:light-dark(#d23f2f,#ff8a7a);
+--line:light-dark(#e3e7f2,#252b40);--field-line:light-dark(#c9d1e6,#38405c);--brand:light-dark(#1630a0,#a9bfff);--brandbg:#1630a0;--onbrand:#f5f7ff;--soft:light-dark(#e8edff,#1a2140);--lime:#ff8466;--red:light-dark(#d23f2f,#ff8a7a);
 --sh:light-dark(0 1px 2px rgba(20,30,80,.04),0 0 0 transparent);--sh2:light-dark(0 10px 30px -12px rgba(20,30,80,.18),0 10px 30px -12px rgba(0,0,0,.6));
 --s-grey:light-dark(#6b7570,#a5afaa);--s-blue:light-dark(#2463b0,#8ab8ef);--s-orange:light-dark(#b8650a,#f3b25c);--s-purple:light-dark(#7a3fb0,#c49af0);--s-green:light-dark(#18804a,#7fd6a3);--s-red:light-dark(#c8382a,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -86,8 +86,9 @@ nav .add i{width:54px;height:54px;border-radius:19px;background:var(--brandbg);c
 .sheet h3{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
 label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
-input,select,textarea{width:100%;border:1.5px solid transparent;background:var(--card2);border-radius:14px;padding:12px 14px;font-size:16px;outline:none;transition:border .15s}
-input:focus,textarea:focus{border-color:var(--brand)}
+input,select,textarea{width:100%;border:1.5px solid var(--field-line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:16px;outline:none;transition:border .15s}
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 15%,transparent)}
+.ctl input,.rv input{border-color:transparent;background:none;box-shadow:none}
 textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:0;background:var(--card2);border-radius:14px;padding:9px 13px;font-size:14px;font-weight:600;cursor:pointer}
