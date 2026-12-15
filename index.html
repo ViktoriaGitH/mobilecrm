@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1630a0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Setter">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<title>Setter Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool, calm and premium
+   IDEA a fitness tracker: deep blue band, cool airy surfaces, big friendly numbers
+   PICTURE the outbound ring + counters, drawn large on Today and Tracker
+   COLOUR forest #1630a0, sage #dfeee4, lime accent #ff8466, white cards
+   TYPE Onest 800 display + Onest text
+   LAYOUT single column phone-first; floating pill nav; desktop centres at 640px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5fb,#0b0e18);--card:light-dark(#ffffff,#131828);--card2:light-dark(#f5f7fc,#181d2e);--ink:light-dark(#0f1630,#eaedf7);--mute:light-dark(#66708a,#949cb5);
+--line:light-dark(#e3e7f2,#252b40);--brand:light-dark(#1630a0,#a9bfff);--brandbg:#1630a0;--onbrand:#f5f7ff;--soft:light-dark(#e8edff,#1a2140);--lime:#ff8466;--red:light-dark(#d23f2f,#ff8a7a);
+--sh:light-dark(0 1px 2px rgba(20,30,80,.04),0 0 0 transparent);--sh2:light-dark(0 10px 30px -12px rgba(20,30,80,.18),0 10px 30px -12px rgba(0,0,0,.6));
+--s-grey:light-dark(#6b7570,#a5afaa);--s-blue:light-dark(#2463b0,#8ab8ef);--s-orange:light-dark(#b8650a,#f3b25c);--s-purple:light-dark(#7a3fb0,#c49af0);--s-green:light-dark(#18804a,#7fd6a3);--s-red:light-dark(#c8382a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(120px + env(safe-area-inset-bottom,0px))}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.03em;margin:4px 0 2px;font-weight:800}
+h2{font-size:18px;letter-spacing:-.01em;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+h2 small{font-weight:600;color:var(--mute);font-size:13px;background:var(--card);border-radius:20px;padding:2px 9px}
+.mute{color:var(--mute);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:9px;align-items:center;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--brandbg);display:grid;place-items:center;color:var(--lime);font-style:normal;font-size:16px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#5b86ff 0%,transparent 55%),linear-gradient(160deg,#2149d1,#132a8f);color:var(--onbrand);border-radius:28px;padding:20px;margin-top:16px;box-shadow:var(--sh2)}
+.hero .lbl{font-size:13px;opacity:.75}
+.hero .big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.hero .big small{font-size:20px;opacity:.6;font-weight:600;letter-spacing:0}
+.ringrow{display:flex;align-items:center;gap:18px}
+.ring{width:108px;height:108px;flex:none}
+.ring circle{fill:none;stroke-width:10}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.hstats div{background:rgba(255,255,255,.08);border-radius:16px;padding:10px}
+.hstats b{display:block;font-size:20px;letter-spacing:-.02em}.hstats span{font-size:12px;opacity:.75}
+.hstats .w b{color:#ffb4a8}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--brand);border-radius:9px;transition:width .4s}
+.goal{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin-top:12px}
+.goal .bar{grid-column:span 2}
+.task{background:var(--card);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.row{display:flex;gap:10px;align-items:center}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--brand);flex:none}
+.who{flex:1;cursor:pointer}.who b{display:block;font-size:16px;letter-spacing:-.01em}.who span{font-size:13px;color:var(--mute)}
+.meta{flex:none;font-size:12px;font-weight:600;color:var(--mute);text-align:right;white-space:nowrap;background:var(--card2);border-radius:10px;padding:4px 8px}
+.meta.over{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:10px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.msg{font-size:14px;background:var(--card2);border-radius:16px;padding:12px;margin-top:10px;white-space:pre-wrap;border:1px dashed var(--line)}
+.miss{color:var(--red);font-size:12px;margin-top:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;margin-top:10px}
+.btn{white-space:nowrap;color:inherit;border:0;background:var(--card2);border-radius:14px;min-height:46px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--brandbg);color:var(--onbrand)!important}
+.btn.lime{background:var(--lime);color:#2a0d06!important}
+.btn.soft{background:var(--soft);color:var(--brand)}
+.btn.full{width:100%;display:grid}
+.btn.sm{min-height:36px;font-size:13px;padding:4px 12px;border-radius:12px}
+.more{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 14px;z-index:5;pointer-events:none}
+nav div{pointer-events:auto;display:grid;grid-template-columns:repeat(5,1fr);max-width:480px;width:100%;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:6px;box-shadow:var(--sh2);border:1px solid var(--line)}
+nav button{background:none;border:0;font-size:11px;font-weight:600;color:var(--mute);display:grid;justify-items:center;gap:2px;padding:6px 2px;cursor:pointer;border-radius:18px}
+nav button.on{color:var(--brand);background:var(--soft)}
+nav svg{width:22px;height:22px}
+nav .add{padding:0}
+nav .add i{width:54px;height:54px;border-radius:19px;background:var(--brandbg);color:var(--lime);display:grid;place-items:center;font-size:30px;font-style:normal;font-weight:400}
+.sheet-bg{position:fixed;inset:0;background:rgba(8,12,30,.45);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+input,select,textarea{width:100%;border:1.5px solid transparent;background:var(--card2);border-radius:14px;padding:12px 14px;font-size:16px;outline:none;transition:border .15s}
+input:focus,textarea:focus{border-color:var(--brand)}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;background:var(--card2);border-radius:14px;padding:9px 13px;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--brandbg);color:var(--onbrand)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:16px;padding:4px;gap:4px}
+.seg .chip{background:none;text-align:center;padding:10px 4px;font-size:13px}
+.seg .chip.on{background:var(--card);color:var(--brand);box-shadow:var(--sh2)}
+.warnbox{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);border-radius:14px;padding:11px;font-size:14px;margin-top:10px}
+.okbox{background:var(--soft);color:var(--brand);border-radius:14px;padding:11px;font-size:14px;margin-top:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:#0f1630;color:#fff;border-radius:16px;padding:12px 16px;display:flex;gap:14px;align-items:center;z-index:20;font-size:14px;max-width:92vw;box-shadow:var(--sh2);animation:up .2s}
+.toast button{background:none;border:0;color:var(--lime);font-weight:800;cursor:pointer}
+.search{margin-top:14px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.filters .chip{white-space:nowrap;background:var(--card)}
+.filters .chip.on{background:var(--brandbg)}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl div{position:relative;padding:7px 0;font-size:14px}
+.tl div::before{content:"";position:absolute;left:-22px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2.5px solid var(--brand)}
+.tl small{color:var(--mute);display:block;font-size:12px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.qa .btn{white-space:normal;line-height:1.15;font-size:13.5px}
+.rv{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.owner{border:1.5px solid color-mix(in srgb,var(--lime) 55%,transparent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv br{display:none}
+.kv span{display:block;font-size:12px;color:var(--mute);font-weight:600}.kv b{font-size:15px}
+.auth{max-width:400px;margin:0 auto;padding:60px 20px}
+.back{background:none;border:0;color:var(--brand);font-weight:700;padding:0;cursor:pointer;font-size:15px}
+.ctr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.ctr:first-of-type{border-top:0}
+.ctr .nm{font-weight:600;font-size:15px}.ctr .nm small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:13px;border:0;background:var(--card2);font-weight:800;font-size:18px;cursor:pointer}
+.ctl button.p{background:var(--brandbg);color:var(--lime)}
+.ctl button.t{width:auto;padding:0 9px;font-size:13px}
+.ctl input{width:58px;text-align:center;font-weight:800;font-size:18px;padding:8px 4px;background:none}
+.st-grey{color:var(--s-grey)}.st-blue{color:var(--s-blue)}.st-orange{color:var(--s-orange)}.st-purple{color:var(--s-purple)}.st-green{color:var(--s-green)}.st-red{color:var(--s-red)}
+@media(max-width:370px){.ctl button.t{display:none}.hero .big{font-size:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div id="app"><div class="auth mute">Зареждане…</div></div>
+<div id="layer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://fmtyetnxpqzffcbidrqb.supabase.co';
+const SB_KEY='sb_publishable_4w4BFqyVhEVoNxBR7QkIzw_A37Mthmv';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const TZ='Europe/Sofia';
+const STATUSES=[
+['new','Нов контакт','grey'],['no_reply','Няма отговор','grey'],['replied','Получен отговор','blue'],['active','В активен разговор','blue'],
+['ghosted','Спряла да отговаря','blue'],['qualified','Квалифицирана','blue'],['proposed','Предложена консултация','orange'],['link_sent','Изпратен линк','purple'],
+['accepted','Приета консултация','orange'],['booked','Запазена консултация','green'],['attended','Проведена консултация','green'],['client','Записал програма','green'],['waiting','Чакаме решение','orange'],['postponed','По-късен етап','orange'],
+['declined','Отказала','red'],['unqualified','Неквалифицирана','red'],['no_show','Не се е явила','red'],['cancelled','Отменена консултация','red'],['archived','Архивирана','grey']];
+const ST=Object.fromEntries(STATUSES.map(s=>[s[0],{l:s[1],c:s[2]}]));
+const PICK=['active','ghosted','qualified','proposed','accepted','link_sent','booked','attended','client','waiting','postponed','declined','unqualified','cancelled','no_show','archived'];
+const SOURCES=[['new_follower','Нов последовател'],['old_follower','Стар последовател'],['followup','След follow-up'],['old_chat','Стар разговор'],['reel_like','Like на Reel'],['story','Реакция на Story'],['comment','Коментар'],['inbound','Входящо съобщение'],['cold','Студен контакт'],['old_lead','Стар клиент'],['referral','Препоръка'],['other','Друго']];
+const SRC=Object.fromEntries(SOURCES);
+const ACT={reply_received:'Получен отговор',reply_sent:'Изпратен отговор',created:'Добавен в CRM',status:'Смяна на статус',followup_sent:'Изпратен follow-up',followup_skipped:'Пропуснат follow-up',task_done:'Изпълнена задача',tracking_ended:'Приключено проследяване',snoozed:'Отложена задача',note:'Бележка',undo:'Отменено действие',milestone:null};
+
+let S={user:null,me:null,view:'home',lead:null,tasks:[],leads:[],filter:'all',q:'',lastSource:'new_follower',busy:false};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
+const fmtT=d=>new Intl.DateTimeFormat('bg-BG',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+const fmtD=d=>new Intl.DateTimeFormat('bg-BG',{timeZone:TZ,day:'2-digit',month:'2-digit'}).format(new Date(d));
+const fmtLong=d=>new Intl.DateTimeFormat('bg-BG',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date(d));
+const addDays=(n)=>dayKey(Date.now()+n*864e5);
+const ago=d=>{if(!d)return'—';const h=(Date.now()-new Date(d))/36e5;if(h<1)return'преди малко';if(h<24)return'преди '+Math.floor(h)+' ч';const n=Math.floor(h/24);return n===1?'вчера':'преди '+n+' дни'};
+const initial=l=>esc((l.name||l.username||'?')[0].toUpperCase());
+const pill=s=>`<span class="pill st-${ST[s]?.c||'grey'}">${esc(ST[s]?.l||s)}</span>`;
+const igUrl=u=>'https://www.instagram.com/'+encodeURIComponent(u)+'/';
+const isOwner=()=>S.me?.roles?.includes('owner');
+
+function toast(text,undo){
+  const el=document.createElement('div');el.className='toast';el.innerHTML=`<span>${esc(text)}</span>${undo?'<button>Отмени</button>':''}`;
+  document.body.appendChild(el);
+  if(undo)el.querySelector('button').onclick=async()=>{el.remove();await undo();};
+  setTimeout(()=>el.remove(),undo?6000:2600);
+}
+async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args);if(error){toast(error.message);throw error}return data}
+
+function fill(tpl,l){
+  const vars={name:l.name,goal:l.goal,problem:l.problem,setter:S.me?.full_name,link:localStorage.getItem('booking_link')};
+  const missing=[];
+  const text=(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>{if(vars[k])return vars[k];missing.push(k);return m});
+  return{text,missing};
+}
+const VARNAME={name:'име',goal:'желан резултат',problem:'основна трудност',setter:'име на сетър',link:'линк за записване'};
+
+/* ---------- data ---------- */
+async function loadMe(){
+  const{data}=await sb.from('members').select('*').eq('user_id',S.user.id).maybeSingle();S.me=data;
+  const{data:o}=await sb.from('organizations').select('review_after_days').maybeSingle();S.reviewDays=o?.review_after_days||3;
+}
+async function loadTasks(){
+  let q=sb.from('tasks').select('*,lead:leads(*)').eq('status','open').lte('due_at',new Date(Date.now()+8*864e5).toISOString()).order('due_at');
+  if(!isOwner())q=q.eq('assignee',S.user.id);
+  const{data}=await q;S.tasks=data||[];
+  const t=dayKey(Date.now());
+  const{data:done}=await sb.from('activities').select('type,milestone,created_at').gte('created_at',new Date(Date.now()-864e5*1.2).toISOString()).eq('actor',S.user.id);
+  const today=(done||[]).filter(a=>dayKey(a.created_at)===t);
+  S.todayStats={outbound:today.filter(a=>a.milestone==='outbound').length,fu:today.filter(a=>a.type==='followup_sent').length,
+    proposed:today.filter(a=>a.milestone==='proposed').length,booked:today.filter(a=>a.milestone==='booked').length};
+}
+async function loadLeads(){
+  let q=sb.from('leads').select('*').order('updated_at',{ascending:false}).limit(300);
+  const{data}=await q;S.leads=data||[];
+}
+
+/* ---------- auth ---------- */
+function renderAuth(mode='in',msg=''){
+  $('#app').innerHTML=`<div class="auth">
+  <div class="logo" style="font-size:20px"><i>S</i>setter.</div>
+  <h1 style="margin-top:28px">${mode==='in'?'Вход':'Регистрация'}</h1>
+  <p class="mute">${mode==='in'?'Влез в работното си пространство.':'Първият регистриран става собственик. Следващите влизат само с покана.'}</p>
+  <form id="af">
+   ${mode==='up'?'<label for="fn">Име</label><input id="fn" required autocomplete="name">':''}
+   <label for="em">Имейл</label><input id="em" type="email" required autocomplete="email">
+   <label for="pw">Парола</label><input id="pw" type="password" required minlength="6" autocomplete="${mode==='in'?'current-password':'new-password'}">
+   <button class="btn pri full" style="margin-top:18px">${mode==='in'?'Влез':'Създай профил'}</button>
+  </form>
+  ${msg?`<div class="${msg.startsWith('!')?'warnbox':'okbox'}">${esc(msg.replace(/^!/,''))}</div>`:''}
+  <p class="mute" style="text-align:center;margin-top:18px"><button class="back" id="sw">${mode==='in'?'Нямаш профил? Регистрация':'Имаш профил? Вход'}</button></p></div>`;
+  $('#sw').onclick=()=>renderAuth(mode==='in'?'up':'in');
+  $('#af').onsubmit=async e=>{e.preventDefault();
+    const email=$('#em').value.trim(),password=$('#pw').value;
+    if(mode==='in'){const{error}=await sb.auth.signInWithPassword({email,password});if(error)renderAuth('in','!'+(error.message.includes('confirm')?'Потвърди имейла си от линка, който получи.':'Грешен имейл или парола.'));}
+    else{const{data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:$('#fn').value.trim()}}});
+      if(error)return renderAuth('up','!'+error.message);
+      if(!data.session)renderAuth('in','Изпратихме ти имейл за потвърждение. След това влез тук.');}
+  };
+}
+
+/* ---------- shell ---------- */
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',track:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',crm:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.5 5.5"/>',more:'<path d="M4 7h16M4 12h16M4 17h10"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+function shell(inner){
+  const on=v=>S.view===v||(v==='home'&&S.view==='tasks')||(v==='crm'&&S.view==='lead')?'on':'';
+  $('#app').innerHTML=`<div class="wrap">${inner}</div>
+  <nav><div>
+   <button data-v="home" class="${on('home')}">${ic('home')}Днес</button>
+   <button data-v="track" class="${on('track')}">${ic('track')}Брояч</button>
+   <button class="add" id="navadd" aria-label="Добави lead"><i>+</i></button>
+   <button data-v="crm" class="${on('crm')}">${ic('crm')}CRM</button>
+   <button data-v="more" class="${on('more')}">${ic('more')}Още</button>
+  </div></nav>`;
+  document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  $('#navadd').onclick=openAdd;
+}
+async function go(v,arg){if(v==='lead'&&S.view!=='lead')S.prev=S.view;S.view=v;if(v==='lead')S.lead=arg;await render();window.scrollTo(0,0)}
+async function render(){
+  if(S.view==='home'){await Promise.all([loadTasks(),loadCounts(),loadReviews()]);return renderHome()}
+  if(S.view==='tasks'){await loadTasks();return renderTasks()}
+  if(S.view==='track'){await loadCounts();return renderTrack()}
+  if(S.view==='crm'){await loadLeads();return renderCRM()}
+  if(S.view==='lead')return renderLead(S.lead);
+  if(S.view==='more')return renderMore();
+  if(S.view==='sales')return renderSales();
+}
+
+/* ---------- activity counters ---------- */
+const METRICS=[
+ ['out','Изпратени съобщения',[['out_new','Към нови последователи','първо съобщение'],['fu_out','Follow-ups','Seen без отговор']]],
+ ['resp','Отговори',[['reply_new','От нови последователи'],['reply_fu','След follow-up']]]];
+const GOALS={out:70,fu:40,proposed:5,booked:2};
+async function loadReviews(){
+  const N=S.reviewDays||3,from=addDays(-14),to=addDays(-N);
+  const[{data:c},{data:r}]=await Promise.all([
+    sb.from('activity_counts').select('day,metric,value').eq('user_id',S.user.id).gte('day',from).lte('day',to).like('metric','out_%'),
+    sb.from('outbound_reviews').select('*').eq('user_id',S.user.id).gte('batch_day',from)]);
+  const by={};(c||[]).forEach(x=>by[x.day]=(by[x.day]||0)+x.value);
+  const rv=Object.fromEntries((r||[]).map(x=>[x.batch_day,x]));
+  S.reviews=Object.keys(by).filter(d=>by[d]>0&&!rv[d]?.done).sort().map(d=>({day:d,out:by[d],checked:rv[d]?.checked||0,fu:rv[d]?.fu_sent||0}));
+}
+function reviewCards(){
+  if(!S.reviews?.length)return'';
+  const wd=d=>new Intl.DateTimeFormat('bg-BG',{weekday:'long',day:'numeric',month:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'));
+  return `<h2>Проверка на стари съобщения <small>${S.reviews.length}</small></h2>${S.reviews.map(r=>`<div class="task" data-rv="${r.day}">
+   <div class="row"><div class="av" style="background:var(--brandbg);color:var(--lime)">${r.out}</div><div style="flex:1"><b>${r.out} първоначални контакта за проверка</b><br><span class="mute">от ${wd(r.day)} · Seen без отговор → един follow-up</span></div></div>
+   <div class="rv"><span>Проверени разговори</span><div class="ctl"><button data-k="c" data-d="-1">−</button><input readonly value="${r.checked}"><button class="p" data-k="c" data-d="1">+</button><button class="t" data-k="c" data-d="10">+10</button></div></div>
+   <div class="rv"><span>Изпратени follow-ups<br><small class="mute">влизат и в брояча</small></span><div class="ctl"><button data-k="f" data-d="-1">−</button><input readonly value="${r.fu}"><button class="p" data-k="f" data-d="1">+</button></div></div>
+   <button class="btn soft full" data-done>✓ Проверката е приключена</button></div>`).join('')}`;
+}
+function bindReviews(){
+  document.querySelectorAll('[data-rv]').forEach(el=>{const day=el.dataset.rv;
+    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const d=+b.dataset.d,k=b.dataset.k;
+      const r=await rpc('review_update',{p_batch:day,p_checked_delta:k==='c'?d:0,p_fu_delta:k==='f'?d:0});
+      const ins=el.querySelectorAll('input');ins[0].value=r.checked;ins[1].value=r.fu_sent;});
+    el.querySelector('[data-done]').onclick=async()=>{await rpc('review_update',{p_batch:day,p_done:true});el.style.opacity=0;toast('Проверката е приключена',async()=>{await rpc('review_update',{p_batch:day,p_done:false});render()});setTimeout(render,250)};
+  });
+}
+async function loadCounts(){
+  const{data}=await sb.from('activity_counts').select('metric,value').eq('user_id',S.user.id).eq('day',dayKey(Date.now()));
+  S.counts=Object.fromEntries((data||[]).map(r=>[r.metric,r.value]));
+}
+const C=k=>S.counts?.[k]||0;
+const outTotal=()=>C('out_new')+C('out_old')+C('out_follower');
+const sentTotal=()=>outTotal()+C('fu_out');
+const repTotal=()=>C('reply_new')+C('reply_old')+C('reply_fu')+C('reply_first');
+const SENT_GOAL=()=>GOALS.out+GOALS.fu;
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+function ring(v,max,size=108){const r=44,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);
+  return `<svg class="ring" viewBox="0 0 108 108" style="width:${size}px;height:${size}px"><circle cx="54" cy="54" r="${r}" stroke="rgba(255,255,255,.12)"/><circle cx="54" cy="54" r="${r}" stroke="#ff8466" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/><text x="54" y="60" text-anchor="middle" fill="#f5f7ff" font-size="20" font-weight="800">${Math.round(p*100)}%</text></svg>`}
+function renderTrack(){
+  const out=sentTotal(),rep=repTotal();
+  shell(`<h1>Брояч</h1><p class="mute">Отчитай съобщенията от Instagram. Записва се автоматично.</p>
+   <div class="hero"><div class="ringrow">${ring(out,SENT_GOAL())}
+     <div><div class="lbl">Изпратени съобщения днес</div><div class="big" id="outbig">${out}<small> / ${SENT_GOAL()}</small></div></div></div>
+    <div class="hstats"><div><b>${C('out_new')}</b><span>Нови</span></div><div><b>${C('fu_out')}</b><span>Follow-ups</span></div><div><b>${rep}</b><span>Отговори</span></div></div>
+    <div class="hstats" style="margin-top:8px;grid-template-columns:1fr 1fr"><div><b>${pct(C('reply_new'),C('out_new'))}</b><span>Отговорили нови</span></div><div><b>${pct(C('reply_fu'),C('fu_out'))}</b><span>Отговорили след FU</span></div></div></div>
+   ${METRICS.map(g=>`<h2>${g[1]}</h2><div class="card" style="padding:4px 16px">${g[2].map(m=>`<div class="ctr" data-m="${m[0]}"><div class="nm">${m[1]}${m[2]?`<small>${m[2]}</small>`:''}</div>
+     <div class="ctl"><button data-d="-1" aria-label="минус 1">−</button><input inputmode="numeric" value="${C(m[0])}" aria-label="${m[1]}"><button class="p" data-d="1" aria-label="плюс 1">+</button><button class="t" data-d="10">+10</button></div></div>`).join('')}</div>`).join('')}
+   <p class="mute" style="font-size:13px;margin-top:14px">Not Seen → нищо. Seen без отговор → един follow-up тук. Отговор с интерес → бутон + и влиза в CRM.</p>`);
+  document.querySelectorAll('.ctr').forEach(row=>{
+    const m=row.dataset.m,inp=row.querySelector('input');
+    const apply=async(fn,optimistic)=>{const prev=C(m);S.counts[m]=Math.max(0,optimistic);inp.value=S.counts[m];refreshHero();
+      try{S.counts[m]=await rpc(fn.n,fn.a)}catch{S.counts[m]=prev}inp.value=S.counts[m];refreshHero()};
+    row.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(navigator.vibrate)navigator.vibrate(8);apply({n:'bump_count',a:{p_metric:m,p_delta:d}},C(m)+d)});
+    inp.onchange=()=>{const v=Math.max(0,parseInt(inp.value)||0);apply({n:'set_count',a:{p_metric:m,p_value:v}},v)};
+    inp.onfocus=()=>inp.select();
+  });
+}
+function refreshHero(){
+  const out=sentTotal(),rep=repTotal();const h=$('.hero');if(!h)return;
+  h.querySelector('.ring').outerHTML=ring(out,SENT_GOAL());
+  $('#outbig').innerHTML=`${out}<small> / ${SENT_GOAL()}</small>`;
+  const s=h.querySelectorAll('.hstats b');[C('out_new'),C('fu_out'),rep,pct(C('reply_new'),C('out_new')),pct(C('reply_fu'),C('fu_out'))].forEach((v,i)=>s[i].textContent=v);
+}
+
+/* ---------- task card ---------- */
+function bucket(t){const d=dayKey(t.due_at),td=dayKey(Date.now());if(d<td)return'over';if(d===td)return new Date(t.due_at)<=new Date()?'now':'later';if(d===addDays(1))return'tom';return'week'}
+const PRI={booked:1,over:2,link_sent:3,proposed:4,ghosted:5,no_reply:6};
+function prio(t){if(t.kind==='booking')return 1;if(bucket(t)==='over')return 2;return PRI[t.scenario]||7}
+function taskCard(t){
+  const l=t.lead||{};const b=bucket(t);
+  const f=t.template?fill(t.template,l):null;
+  const when=b==='over'?'Просрочена':b==='now'||b==='later'?fmtT(t.due_at):fmtD(t.due_at);
+  return `<div class="task" data-id="${t.id}">
+   <div class="row"><div class="av">${initial(l)}</div>
+    <div class="who" data-lead="${l.id}"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)} · ${ago(l.last_contact_at)}</span></div>
+    <div class="meta ${b==='over'?'over':''}">${when}</div></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${pill(l.status)}<span class="pill" style="color:var(--mute)">${esc(t.title)}</span></div>
+   ${f?`<div class="msg">${esc(f.text)}</div>${f.missing.length?`<div class="miss">Липсва: ${f.missing.map(k=>VARNAME[k]||k).join(', ')}. Допълни преди изпращане.</div>`:''}`:''}
+   <div class="acts" ${f?'':'style="grid-template-columns:1fr 1.3fr"'}>
+    ${f?'<button class="btn" data-a="copy">Копирай</button>':''}
+    <a class="btn" href="${igUrl(l.username)}" target="_blank" rel="noopener">Instagram</a>
+    <button class="btn pri" data-a="${t.kind==='followup'?'sent':'done'}">${t.kind==='followup'?'✓ Изпратено':'✓ Готово'}</button>
+   </div>
+   <div class="more">
+    ${t.kind==='followup'?'<button class="btn sm soft" data-a="replied">Отговори</button>':''}
+    <button class="btn sm" data-a="snooze">Отложи</button>
+    ${t.kind==='followup'?'<button class="btn sm" data-a="skip">Пропусни</button>':''}
+    <button class="btn sm" data-a="status">Статус</button>
+   </div></div>`;
+}
+function bindTasks(){
+  document.querySelectorAll('.task[data-id]').forEach(el=>{
+    const t=S.tasks.find(x=>x.id===el.dataset.id);
+    el.querySelector('.who').onclick=()=>go('lead',t.lead_id);
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+      const a=b.dataset.a;
+      if(a==='copy'){const f=fill(t.template,t.lead);try{await navigator.clipboard.writeText(f.text);toast(f.missing.length?'Копирано, но липсват данни':'Копирано')}catch{toast('Неуспешно копиране')}return}
+      if(a==='snooze')return openSnooze(t);
+      if(a==='status')return openStatus(t.lead);
+      b.disabled=true;
+      const out={sent:'sent',done:'done',skip:'skipped',replied:'replied'}[a];
+      await rpc('complete_task',{p_task:t.id,p_outcome:out});
+      el.style.transition='opacity .25s,transform .25s';el.style.opacity=0;el.style.transform='translateX(30px)';
+      if(out==='replied')toast('Отбелязан отговор. Старите follow-ups са отменени.');
+      else toast(out==='sent'?'Follow-up отбелязан':out==='skipped'?'Пропуснат':'Готово',async()=>{await rpc('undo_task',{p_task:t.id});render()});
+      setTimeout(render,260);
+    });
+  });
+}
+
+/* ---------- today ---------- */
+function renderHome(){
+  const h=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'numeric',hour12:false}).format(new Date());
+  const greet=h<12?'Добро утро':h<18?'Добър ден':'Добър вечер';
+  const st=S.todayStats||{};const out=outTotal(),rep=repTotal();
+  const due=S.tasks.filter(t=>['over','now','later'].includes(bucket(t))).sort((a,b)=>prio(a)-prio(b)||new Date(a.due_at)-new Date(b.due_at));
+  const over=due.filter(t=>bucket(t)==='over').length;const later=S.tasks.length-due.length;
+  const g=(v,max,lbl)=>`<div class="goal"><span>${lbl}</span><b>${v}/${max}</b><div class="bar"><span style="width:${Math.min(100,v/max*100)}%"></span></div></div>`;
+  shell(`<div class="top"><div class="logo"><i>s</i>setter.</div><div class="av" style="width:36px;height:36px;border-radius:12px;font-size:14px">${esc((S.me?.full_name||'?')[0])}</div></div>
+   <p class="mute" style="margin:20px 0 0;text-transform:capitalize">${fmtLong(Date.now())}</p>
+   <h1>${greet}, ${esc((S.me?.full_name||'').split(' ')[0])}</h1>
+   <div class="hero"><div class="ringrow">${ring(sentTotal(),SENT_GOAL())}
+     <div style="flex:1"><div class="lbl">Изпратени съобщения</div><div class="big">${sentTotal()}<small> / ${SENT_GOAL()}</small></div>
+      <button class="btn lime sm" id="gotrack" style="margin-top:10px">+ Отчети съобщения</button></div></div>
+    <div class="hstats"><div class="${over?'w':''}"><b>${over}</b><span>Просрочени</span></div><div><b>${due.length}</b><span>Задачи днес</span></div><div><b>${rep}</b><span>Отговори</span></div></div></div>
+   <div class="card" style="margin-top:12px"><b style="font-size:15px">Дневни цели</b>
+    ${g(out,GOALS.out,'Нови последователи')}${g(C('fu_out')+(st.fu||0),GOALS.fu,'Follow-ups')}${g(st.proposed||0,GOALS.proposed,'Предложени консултации')}${g(st.booked||0,GOALS.booked,'Запазени консултации')}</div>
+   ${reviewCards()}
+   <h2>Lead задачи <small>${due.length}</small></h2>
+   ${due.length?due.map(taskCard).join(''):`<div class="card empty"><div style="font-size:34px">🌿</div><b style="color:var(--ink)">Всичко за днес е свършено</b><br>Когато някой отговори с интерес, добави го с +.</div>`}
+   ${later?`<button class="btn full" id="allt" style="margin-top:4px">Предстоящи задачи (${later})</button>`:''}`);
+  bindTasks();bindReviews();$('#gotrack').onclick=()=>go('track');$('#allt')&&($('#allt').onclick=()=>go('tasks'));
+}
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const g={over:[],today:[],tom:[],week:[]};
+  S.tasks.forEach(t=>{const b=bucket(t);(b==='now'||b==='later'?g.today:g[b]).push(t)});
+  g.over.sort((a,b)=>prio(a)-prio(b));g.today.sort((a,b)=>prio(a)-prio(b));
+  const sec=(k,lbl)=>g[k].length?`<h2>${lbl} <small>${g[k].length}</small></h2>${g[k].map(taskCard).join('')}`:'';
+  shell(`<button class="back" id="bk">‹ Днес</button><h1 style="margin-top:10px">Всички задачи</h1>
+   ${sec('over','Просрочени')}${sec('today','Днес')}${sec('tom','Утре')}${sec('week','Следващите 7 дни')}
+   ${S.tasks.length?'':'<div class="card empty">Нямаш задачи за следващата седмица.</div>'}`);
+  bindTasks();$('#bk').onclick=()=>go('home');
+}
+
+/* ---------- CRM ---------- */
+const FILTERS=[['all','Всички'],['active','Разговор'],['proposed','Предложена'],['link_sent','Линк'],['booked','Записани'],['client','Клиенти'],['closed','Затворени']];
+function renderCRM(){
+  const q=S.q.toLowerCase();
+  const list=S.leads.filter(l=>{
+    if(q&&!(l.username.includes(q)||(l.name||'').toLowerCase().includes(q)))return false;
+    if(S.filter==='all')return l.status!=='archived';
+    if(S.filter==='active')return['replied','active','ghosted','qualified'].includes(l.status);
+    if(S.filter==='proposed')return['proposed','accepted'].includes(l.status);
+    if(S.filter==='closed')return['declined','unqualified','archived','no_show','cancelled'].includes(l.status);
+    return l.status===S.filter;});
+  shell(`<h1>Контакти</h1><p class="mute">${S.leads.length} общо${isOwner()?' · виждаш целия екип':''}</p>
+   <div class="search"><input id="q" placeholder="Търси по име или @username" value="${esc(S.q)}" autocomplete="off"></div>
+   <div class="filters">${FILTERS.map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+   <div id="list" style="margin-top:8px">${list.map(l=>`<div class="task" data-lead="${l.id}" style="cursor:pointer"><div class="row"><div class="av">${initial(l)}</div>
+     <div class="who"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)} · ${esc(SRC[l.source]||l.source)}</span></div>
+     <div class="meta">${ago(l.last_contact_at)}<br>FU: ${l.followup_count}</div></div>${pill(l.status)}</div>`).join('')||'<div class="card empty">Няма контакти тук.</div>'}</div>`);
+  const qi=$('#q');qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;renderCRM();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderCRM()});
+  document.querySelectorAll('#list [data-lead]').forEach(el=>el.onclick=()=>go('lead',el.dataset.lead));
+}
+
+/* ---------- lead profile ---------- */
+async function renderLead(id){
+  const[{data:l},{data:tasks},{data:acts}]=await Promise.all([
+    sb.from('leads').select('*').eq('id',id).single(),
+    sb.from('tasks').select('*').eq('lead_id',id).eq('status','open').order('due_at'),
+    sb.from('activities').select('*').eq('lead_id',id).is('milestone',null).order('created_at',{ascending:false})]);
+  if(!l){shell('<div class="card empty">Контактът не е намерен.</div>');return}
+  const sales=isOwner()?((await sb.from('sales').select('*').eq('lead_id',id).order('closed_at')).data||[]):[];
+  const actText=a=>a.type==='status'?`${ST[a.from_status]?.l||'—'} → <b>${esc(ST[a.to_status]?.l||a.to_status)}</b>`:a.type==='note'?esc(a.meta?.text):a.type==='followup_sent'?`Изпратен follow-up №${a.meta?.step}`:a.type==='created'?`Добавен контакт (${esc(ST[a.to_status]?.l||'')})`:a.type==='task_done'?esc(a.meta?.title):esc(ACT[a.type]||a.type);
+  const nt=tasks?.[0];
+  shell(`<button class="back" id="bk">‹ Назад</button>
+   <div class="row" style="margin-top:14px"><div class="av" style="width:56px;height:56px;font-size:22px">${initial(l)}</div>
+    <div style="flex:1"><h1 style="font-size:24px;margin:0">${esc(l.name||l.username)}</h1><span>@${esc(l.username)} · ${esc(SRC[l.source]||l.source)}</span></div></div>
+   ${pill(l.status)}
+   <div class="acts" style="grid-template-columns:1fr 1fr"><a class="btn pri" href="${igUrl(l.username)}" target="_blank" rel="noopener">Отвори Instagram</a><button class="btn" id="chst">Всички статуси</button></div>
+   <div class="qa">
+    <button class="btn soft" data-l="reply_received">Получен отговор</button><button class="btn soft" data-l="reply_sent">Изпратен отговор</button>
+    <button class="btn soft" data-l="crm_followup">Изпратен follow-up</button><button class="btn soft" data-s="ghosted">Спряла да отговаря</button>
+    <button class="btn soft" data-s="qualified">Квалифицирана</button><button class="btn soft" data-s="proposed">Предложих консултация</button>
+    <button class="btn soft" data-s="accepted">Приела консултация</button><button class="btn soft" data-s="link_sent">Изпратих линк</button>
+    <button class="btn pri" data-s="booked">Запазен час</button><button class="btn soft" data-s="attended">Проведена консултация</button>
+    <button class="btn" data-s="declined" style="color:var(--red)">Отказ</button><button class="btn" id="tonote">Бележка</button></div>
+   <div class="card kv" style="margin-top:14px"><div class="grid2">
+    <div><span>Първи контакт</span><br>${fmtD(l.created_at)}</div><div><span>Последна комуникация</span><br>${ago(l.last_contact_at)}</div>
+    <div><span>Follow-ups</span><br>${l.followup_count}</div><div><span>Следващо действие</span><br>${nt?esc(nt.title)+' · '+fmtD(nt.due_at):'—'}</div>
+    ${l.appointment_at?`<div style="grid-column:span 2"><span>Консултация</span><br><b>${fmtD(l.appointment_at)} в ${fmtT(l.appointment_at)}</b></div>`:''}</div></div>
+   <h2>След консултация</h2><div class="qa">
+     <button class="btn pri" data-s="client">Записал програма</button><button class="btn" data-s="declined" style="color:var(--red)">Отказ</button>
+     <button class="btn soft" data-s="waiting">Чакаме решение</button><button class="btn soft" data-s="postponed">По-късен етап</button></div>
+   ${isOwner()&&sales.length?`<div class="card" style="margin-top:10px">${sales.map(x=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><b>${esc(x.package)}</b> <span class="mute">${fmtD(x.closed_at)}</span></span><b>${money(x.amount)}</b></div>`).join('')}</div>`:''}
+   <h2>Квалификация <small>незадължително</small></h2>
+   <div class="card"><form id="qf">
+    <label for="f_name">Име</label><input id="f_name" value="${esc(l.name)}">
+    <label for="f_goal">Желан резултат</label><input id="f_goal" value="${esc(l.goal)}" placeholder="напр. да свали 5 кг">
+    <label for="f_situation">Текуща ситуация</label><input id="f_situation" value="${esc(l.situation)}">
+    <label for="f_problem">Основна трудност</label><input id="f_problem" value="${esc(l.problem)}">
+    <button class="btn soft full" style="margin-top:12px">Запази</button></form></div>
+   <h2>Хронология</h2>
+   <div class="card"><form id="nf" class="row"><input id="note" placeholder="Добави бележка…"><button class="btn pri">+</button></form>
+    <div class="tl" style="margin-top:14px">${(acts||[]).map(a=>`<div>${actText(a)}<small>${fmtD(a.created_at)} ${fmtT(a.created_at)}</small></div>`).join('')}</div></div>`);
+  $('#bk').onclick=()=>history.length&&go(S.prev||'crm');
+  $('#chst').onclick=()=>openStatus(l);
+  document.querySelectorAll('.qa [data-s]').forEach(b=>b.onclick=()=>changeStatus(l,b.dataset.s));
+  document.querySelectorAll('.qa [data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rpc('log_action',{p_lead:l.id,p_type:b.dataset.l});toast(b.textContent+' ✓'+(b.dataset.l==='reply_received'?' · старите follow-ups са отменени':''));renderLead(l.id)});
+  $('#tonote').onclick=()=>{$('#note').focus();$('#note').scrollIntoView({block:'center'})};
+  $('#qf').onsubmit=async e=>{e.preventDefault();await rpc('update_lead',{p_lead:l.id,p_fields:{name:$('#f_name').value,goal:$('#f_goal').value,situation:$('#f_situation').value,problem:$('#f_problem').value}});toast('Запазено')};
+  $('#nf').onsubmit=async e=>{e.preventDefault();const v=$('#note').value.trim();if(!v)return;await rpc('add_note',{p_lead:l.id,p_text:v});renderLead(l.id)};
+}
+
+/* ---------- sheets ---------- */
+function sheet(html,onMount){
+  $('#layer').innerHTML=`<div class="sheet-bg"><div class="sheet">${html}</div></div>`;
+  const bg=$('.sheet-bg');bg.onclick=e=>{if(e.target===bg)closeSheet()};
+  onMount&&onMount();
+}
+const closeSheet=()=>$('#layer').innerHTML='';
+
+const KINDS=[['new','Нов последовател','first','new_follower'],['reel','От Reels','first','reel_like'],['in','Писа ми първа','inbound','inbound'],['chat','Стар разговор','old_chat','old_chat']];
+async function openAdd(){
+  const own=isOwner();
+  let kind=own?'chat':'new',setter=S.user.id;
+  let team=[];
+  if(own){const{data}=await sb.from('members').select('user_id,full_name,roles').eq('active',true);team=data||[];const st=team.find(m=>!m.roles.includes('owner'));if(st)setter=st.user_id;}
+  const kinds=KINDS.filter(k=>own||k[0]!=='chat');
+  sheet(`<h3>${own?'Добави lead':'Добави lead'}</h3><p class="mute" style="margin:-6px 0 0">${own?'Можеш да вкараш и стари разговори и да ги дадеш на сетъра.':'Само хора, които са отговорили и имат потенциал.'}</p>
+   <form id="addf"><label for="u">Instagram username или линк</label>
+   <div class="row"><input id="u" placeholder="@username" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="button" class="btn soft" id="paste" style="flex:none">Постави</button></div>
+   <div id="dup"></div>
+   <label>Откъде е</label><div class="chips" id="kind">${kinds.map(k=>`<button type="button" class="chip ${k[0]===kind?'on':''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
+   <div id="fuw"><label>Отговори на</label><div class="seg" id="rp"><button type="button" class="chip on" data-r="first">Първото съобщение</button><button type="button" class="chip" data-r="followup">Follow-up</button></div></div>
+   ${own&&team.length>1?`<label>Кой ще я води</label><div class="chips" id="who">${team.map(m=>`<button type="button" class="chip ${m.user_id===setter?'on':''}" data-u="${m.user_id}">${esc(m.user_id===S.user.id?'Аз':m.full_name)}</button>`).join('')}</div>`:''}
+   <label for="nm">Име <span style="font-weight:500">(незадължително)</span></label><input id="nm" autocomplete="off">
+   ${own?'<label for="nt">Бележка за сетъра <span style="font-weight:500">(незадължително)</span></label><textarea id="nt" placeholder="напр. писахме си през май, искаше да започне след празниците"></textarea>':''}
+   <button class="btn pri full" style="margin-top:18px">Запази и добави следващ</button>
+   <button type="button" class="btn full" id="saveclose" style="margin-top:8px">Запази и затвори</button></form>
+   <div id="added" class="mute" style="margin-top:10px;font-size:13px"></div>`,()=>{
+    const u=$('#u');setTimeout(()=>u.focus(),60);
+    let count=0,timer;
+    const norm=v=>{v=v.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.|m\.)?(instagram\.com\/)?/,'').replace(/^@/,'');return v.split('?')[0].split('/')[0]};
+    const check=async()=>{const n=norm(u.value);$('#dup').innerHTML='';if(!/^[a-z0-9._]{1,30}$/.test(n))return;
+      const{data}=await sb.from('leads').select('id,status').eq('username',n).maybeSingle();
+      if(data){$('#dup').innerHTML=`<div class="warnbox">@${esc(n)} вече е в CRM (${esc(ST[data.status]?.l)}). <button type="button" class="back" id="opendup">Отвори</button></div>`;$('#opendup').onclick=()=>{closeSheet();go('lead',data.id)}}};
+    u.oninput=()=>{clearTimeout(timer);timer=setTimeout(check,250)};
+    $('#paste').onclick=async()=>{try{u.value=await navigator.clipboard.readText();check()}catch{toast('Задръж в полето и избери „Постави“')}};
+    const pick=(sel,attr,set)=>document.querySelectorAll(sel+' .chip').forEach(c=>c.onclick=()=>{set(c.dataset[attr]);document.querySelectorAll(sel+' .chip').forEach(x=>x.classList.toggle('on',x===c))});
+    let rp='first';pick('#kind','k',v=>{kind=v;$('#fuw').hidden=!['new','reel'].includes(v)});pick('#rp','r',v=>rp=v);$('#fuw').hidden=!['new','reel'].includes(kind);pick('#who','u',v=>setter=v);
+    const save=async(close)=>{
+      if(S.busy)return;S.busy=true;
+      const k=KINDS.find(x=>x[0]===kind);
+      try{const r=await rpc('add_lead',{p_input:u.value,p_source:k[3],p_name:$('#nm').value||null,p_reply:k[2]==='first'?rp:k[2],p_setter:own&&setter!==S.user.id?setter:null,p_note:$('#nt')?.value||null});
+        if(r.error){$('#dup').innerHTML=`<div class="warnbox">${esc(r.error)}</div>`;return}
+        if(r.duplicate){$('#dup').innerHTML=`<div class="warnbox">@${esc(r.username)} вече е в CRM${r.visible?'':' при друг сетър'}.</div>`;return}
+        count++;
+        const hint=kind==='chat'?'Сетърът има задача да ѝ пише.':'Маркирай разговора като LEADS / CRM в Instagram.';
+        if(close){closeSheet();toast('В CRM е. '+hint);render();return}
+        u.value='';$('#nm').value='';if($('#nt'))$('#nt').value='';$('#dup').innerHTML='';u.focus();
+        $('#added').innerHTML=`<div class="okbox">✓ @${esc(r.username)} е в CRM · ${count} в тази серия<br><small>${hint}</small></div>`;
+      }finally{S.busy=false}};
+    $('#addf').onsubmit=e=>{e.preventDefault();save(false)};
+    $('#saveclose').onclick=()=>{if(u.value.trim())save(true);else{closeSheet();render()}};
+  });
+}
+
+const money=v=>new Intl.NumberFormat('bg-BG',{maximumFractionDigits:2}).format(+v||0)+' €';
+function openSale(l){
+  const pk=JSON.parse((()=>{try{return localStorage.getItem('packages')}catch{return null}})()||'["1 месец","3 месеца","6 месеца"]');
+  sheet(`<h3>Продажба · @${esc(l.username)}</h3><form id="sf">
+   <label>Пакет</label><div class="chips" id="pk">${pk.map(x=>`<button type="button" class="chip" data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <input id="sp" required placeholder="или напиши пакет" style="margin-top:8px">
+   <label for="sa">Сума (€)</label><input id="sa" type="number" inputmode="decimal" min="0" step="0.01" required>
+   <label for="sn">Бележка <span style="font-weight:500">(незадължително)</span></label><input id="sn" placeholder="напр. плаща на 2 вноски">
+   <button class="btn pri full" style="margin-top:18px">Запази продажбата</button></form>
+   <p class="mute" style="font-size:13px">Статусът става „Клиент“. Сумата и комисионната виждаш само ти.</p>`,()=>{
+    document.querySelectorAll('#pk .chip').forEach(c=>c.onclick=()=>{$('#sp').value=c.dataset.p;document.querySelectorAll('#pk .chip').forEach(x=>x.classList.toggle('on',x===c))});
+    $('#sf').onsubmit=async e=>{e.preventDefault();const p=$('#sp').value.trim();
+      if(!pk.includes(p)){try{localStorage.setItem('packages',JSON.stringify([...pk,p].slice(-8)))}catch{}}
+      await rpc('record_sale',{p_lead:l.id,p_package:p,p_amount:+$('#sa').value,p_note:$('#sn').value||null});closeSheet();toast('Продажбата е записана 🎉');render()};
+  });
+}
+
+/* ---------- owner: sales & commissions ---------- */
+async function renderSales(){
+  S.salesMonth=S.salesMonth||0;
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth()+S.salesMonth;
+  const from=new Date(y,m,1),to=new Date(y,m+1,1);
+  const[{data:sales},{data:team},{data:rates},{data:leads}]=await Promise.all([
+    sb.from('sales').select('*').gte('closed_at',from.toISOString()).lt('closed_at',to.toISOString()).order('closed_at',{ascending:false}),
+    sb.from('members').select('user_id,full_name,roles'),sb.from('commission_rates').select('*'),sb.from('leads').select('id,username,name')]);
+  const L=Object.fromEntries((leads||[]).map(x=>[x.id,x])),T=Object.fromEntries((team||[]).map(x=>[x.user_id,x])),R=Object.fromEntries((rates||[]).map(x=>[x.user_id,x.pct]));
+  const com=x=>x.amount*x.commission_pct/100;
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const per=(team||[]).map(t=>{const mine=(sales||[]).filter(x=>x.setter_id===t.user_id);return{t,n:mine.length,rev:sum(mine,x=>+x.amount),com:sum(mine,com)}});
+  const mname=new Intl.DateTimeFormat('bg-BG',{month:'long',year:'numeric'}).format(from);
+  shell(`<button class="back" id="bk">‹ Още</button><h1 style="margin-top:10px">Продажби</h1>
+   <div class="seg" style="margin-top:12px"><button class="chip ${S.salesMonth===-1?'on':''}" data-mo="-1">Миналия месец</button><button class="chip ${S.salesMonth===0?'on':''}" data-mo="0">Този месец</button></div>
+   <div class="hero"><div class="lbl" style="text-transform:capitalize">${mname}</div><div class="big">${money(sum(sales||[],x=>+x.amount))}</div>
+    <div class="hstats"><div><b>${(sales||[]).length}</b><span>Клиенти</span></div><div style="grid-column:span 2"><b>${money(sum(sales||[],com))}</b><span>Комисионни общо</span></div></div></div>
+   <h2>Комисионни по сетър</h2><div class="card" style="padding:4px 16px">${per.map(p=>`<div class="rv"><span><b>${esc(p.t.full_name)}</b><br><span class="mute">${p.n} клиента · ${money(p.rev)}</span></span>
+     <div style="text-align:right"><b style="font-size:18px">${money(p.com)}</b><br><span class="mute" style="font-size:12px">ставка <input data-rate="${p.t.user_id}" value="${R[p.t.user_id]??0}" inputmode="decimal" style="width:52px;padding:4px 6px;font-size:14px;text-align:center;display:inline-block"> %</span></div></div>`).join('')}</div>
+   <p class="mute" style="font-size:12.5px">Нова ставка важи за следващите продажби. Записаните пазят ставката от деня на продажбата.</p>
+   <h2>Продажби <small>${(sales||[]).length}</small></h2>
+   ${(sales||[]).map(x=>`<div class="task"><div class="row"><div class="av">${esc((L[x.lead_id]?.name||L[x.lead_id]?.username||'?')[0].toUpperCase())}</div>
+     <div class="who" data-lead="${x.lead_id}"><b>${esc(L[x.lead_id]?.name||'@'+(L[x.lead_id]?.username||''))}</b><span>${esc(x.package)} · ${fmtD(x.closed_at)} · ${esc(T[x.setter_id]?.full_name||'—')}</span></div>
+     <div style="text-align:right"><b>${money(x.amount)}</b><br><span class="mute" style="font-size:12px">${x.commission_pct}% = ${money(com(x))}</span></div></div>
+     ${x.note?`<div class="msg">${esc(x.note)}</div>`:''}<div class="more"><button class="btn sm" data-del="${x.id}">Изтрий</button></div></div>`).join('')||'<div class="card empty">Няма продажби за този месец.</div>'}`);
+  $('#bk').onclick=()=>go('more');
+  document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{S.salesMonth=+b.dataset.mo;renderSales()});
+  document.querySelectorAll('[data-rate]').forEach(i=>i.onchange=async()=>{await rpc('set_commission',{p_user:i.dataset.rate,p_pct:+i.value||0});toast('Ставката е запазена')});
+  document.querySelectorAll('.who[data-lead]').forEach(w=>w.onclick=()=>go('lead',w.dataset.lead));
+  document.querySelectorAll('[data-del]').forEach(b=>{let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent='Сигурна ли си? Натисни пак';return}await rpc('delete_sale',{p_sale:b.dataset.del});toast('Изтрита');renderSales()}});
+}
+
+function openStatus(l){
+  sheet(`<h3>Статус за @${esc(l.username)}</h3><div class="chips">${STATUSES.filter(s=>PICK.includes(s[0])).map(s=>`<button class="chip ${s[0]===l.status?'on':''}" data-s="${s[0]}"><span class="st-${s[2]}">●</span> ${s[1]}</button>`).join('')}</div>`,()=>{
+    document.querySelectorAll('.sheet [data-s]').forEach(b=>b.onclick=()=>changeStatus(l,b.dataset.s));
+  });
+}
+
+async function changeStatus(l,s){
+  if(s==='client'&&isOwner())return openSale(l);
+  if(s==='booked')return openBooked(l);
+  if(s==='postponed')return openPostpone(l);
+  closeSheet();
+  await rpc('set_status',{p_lead:l.id,p_status:s,p_payload:{}});
+  toast('Статус: '+ST[s].l+(['no_reply','ghosted','proposed','link_sent'].includes(s)?' · follow-up е насрочен':['declined','unqualified','archived'].includes(s)?' · follow-ups са спрени':''));
+  render();
+}
+function openBooked(l){
+  const d=new Date(Date.now()+864e5);const def=dayKey(d)+'T18:00';
+  sheet(`<h3>Запазена консултация</h3><form id="bf"><label for="dt">Дата и час</label><input id="dt" type="datetime-local" value="${def}" required>
+   <label>Как е записан часът</label><div class="chips"><button type="button" class="chip on" data-v="link">През линк</button><button type="button" class="chip" data-v="manual">Ръчно</button></div>
+   <button class="btn pri full" style="margin-top:16px">Запази</button></form>
+   <p class="mute" style="font-size:13px">Ще се създадат задачи: потвърждение, видео, напомняне 24ч преди и в деня.</p>`,()=>{
+    let via='link';document.querySelectorAll('.sheet [data-v]').forEach(c=>c.onclick=()=>{via=c.dataset.v;document.querySelectorAll('.sheet [data-v]').forEach(x=>x.classList.toggle('on',x===c))});
+    $('#bf').onsubmit=async e=>{e.preventDefault();const iso=sofiaToISO($('#dt').value);
+      await rpc('set_status',{p_lead:l.id,p_status:'booked',p_payload:{appointment_at:iso,via}});closeSheet();toast('Консултацията е записана');render()};
+  });
+}
+function openPostpone(l){
+  const opts=[[7,'След 7 дни'],[14,'След 14 дни'],[30,'След 30 дни'],[60,'След 60 дни']];
+  const y=new Date().getFullYear();const hol=new Date(Date.UTC(new Date().getMonth()===11?y+1:y,0,7,8));
+  sheet(`<h3>Кога да я потърсим отново?</h3><div class="chips">${opts.map(o=>`<button class="chip" data-d="${o[0]}">${o[1]}</button>`).join('')}<button class="chip" data-h="1">След празниците</button></div>
+   <label for="pd">Или конкретна дата</label><div class="row"><input id="pd" type="date"><button class="btn pri" id="pgo">OK</button></div>`,()=>{
+    const done=async iso=>{await rpc('set_status',{p_lead:l.id,p_status:'postponed',p_payload:{until:iso}});closeSheet();toast('Отложено до '+fmtD(iso));render()};
+    document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>done(sofiaToISO(addDays(+b.dataset.d)+'T10:00')));
+    $('[data-h]').onclick=()=>done(hol.toISOString());
+    $('#pgo').onclick=()=>{const v=$('#pd').value;if(v)done(sofiaToISO(v+'T10:00'))};
+  });
+}
+function openSnooze(t){
+  const later=new Date(Date.now()+3*36e5).toISOString();
+  sheet(`<h3>Отложи задачата</h3><div class="chips">
+   <button class="chip" data-t="${later}">След 3 часа</button><button class="chip" data-t="${sofiaToISO(addDays(1)+'T10:00')}">Утре</button>
+   <button class="chip" data-t="${sofiaToISO(addDays(3)+'T10:00')}">След 3 дни</button><button class="chip" data-t="${sofiaToISO(addDays(7)+'T10:00')}">След 7 дни</button></div>
+   <label for="sd">Конкретна дата</label><div class="row"><input id="sd" type="date"><button class="btn pri" id="sgo">OK</button></div>`,()=>{
+    const done=async iso=>{await rpc('snooze_task',{p_task:t.id,p_until:iso});closeSheet();toast('Отложено за '+fmtD(iso));render()};
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>done(b.dataset.t));
+    $('#sgo').onclick=()=>{const v=$('#sd').value;if(v)done(sofiaToISO(v+'T10:00'))};
+  });
+}
+function sofiaToISO(local){ // "YYYY-MM-DDTHH:MM" in Sofia -> ISO
+  const guess=new Date(local+'Z');
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(guess);
+  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const asSofia=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute);
+  return new Date(guess.getTime()-(asSofia-guess.getTime())).toISOString();
+}
+
+/* ---------- more ---------- */
+async function renderMore(){
+  let team='';
+  if(isOwner()){
+    const[{data:m},{data:inv}]=await Promise.all([sb.from('members').select('*'),sb.from('invites').select('*')]);
+    team=`<h2>Екип</h2><div class="card">${(m||[]).map(x=>`<div class="row" style="padding:6px 0"><div class="av" style="width:32px;height:32px">${esc((x.full_name||'?')[0])}</div><div style="flex:1">${esc(x.full_name)}<br><span>${x.roles.join(', ')}</span></div></div>`).join('')}
+     ${(inv||[]).map(i=>`<div class="mute" style="padding:4px 0">Поканен: ${esc(i.email)}</div>`).join('')}
+     <form id="invf"><label for="ie">Покани сетър по имейл</label><div class="row"><input id="ie" type="email" required placeholder="setter@email.com"><button class="btn pri">Покани</button></div></form>
+     <p class="mute" style="font-size:13px">След покана човекът се регистрира със същия имейл и влиза директно в екипа.</p></div>`;
+  }
+  shell(`<h1>Още</h1>
+   <div class="card"><b>${esc(S.me?.full_name)}</b><br><span>${esc(S.user.email)} · ${esc(S.me?.roles?.join(', '))}</span></div>
+   ${isOwner()?'<button class="btn pri full" id="gosales" style="margin-top:12px">Продажби и комисионни</button>':''}
+   ${team}
+   <h2>Настройки</h2><div class="card"><label for="bl" style="margin-top:0">Линк за записване на консултация</label><input id="bl" value="${esc(localStorage.getItem('booking_link')||'')}" placeholder="https://calendly.com/…">
+    <p class="mute" style="font-size:13px">Използва се в шаблоните като {link}.</p></div>
+   <h2>Скоро</h2><div class="card mute" style="font-size:14px">EOD отчет · Статистика · Скриптове · Консултации</div>
+   <button class="btn full" id="lo" style="margin-top:18px">Изход</button>`);
+  $('#bl').onchange=e=>{try{localStorage.setItem('booking_link',e.target.value.trim())}catch{};toast('Запазено')};
+  $('#lo').onclick=()=>sb.auth.signOut();
+  $('#gosales')&&($('#gosales').onclick=()=>go('sales'));
+  $('#invf')&&($('#invf').onsubmit=async e=>{e.preventDefault();await rpc('invite_member',{p_email:$('#ie').value,p_roles:['setter']});toast('Поканата е записана');renderMore()});
+}
+
+/* ---------- boot ---------- */
+async function boot(session){
+  S.user=session?.user||null;
+  if(!S.user)return renderAuth();
+  await loadMe();
+  if(!S.me){$('#app').innerHTML=`<div class="auth"><h1>Нямаш достъп още</h1><p class="mute">Профилът ти не е добавен в екип. Помоли собственика да те покани със същия имейл (${esc(S.user.email)}).</p><button class="btn full" onclick="location.reload()">Опитай пак</button></div>`;
+    const b=document.createElement('button');b.className='btn full';b.textContent='Изход';b.style.marginTop='8px';b.onclick=()=>sb.auth.signOut();$('.auth').appendChild(b);return}
+  render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&['home','tasks'].includes(S.view)&&!$('.sheet'))render()});
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')boot(session)});
+}
+</script>
+</body>
+</html>
