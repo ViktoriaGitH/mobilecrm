@@ -218,8 +218,7 @@ function renderAuth(mode='in',msg=''){
    <button class="btn pri full" style="margin-top:18px">${mode==='in'?'Влез':'Създай профил'}</button>
   </form>
   ${msg?`<div class="${msg.startsWith('!')?'warnbox':'okbox'}">${esc(msg.replace(/^!/,''))}</div>`:''}
-  <p class="mute" style="text-align:center;margin-top:18px"><button class="back" id="sw">${mode==='in'?'Нямаш профил? Регистрация':'Имаш профил? Вход'}</button></p></div>`;
-  $('#sw').onclick=()=>renderAuth(mode==='in'?'up':'in');
+  <p class="mute" style="text-align:center;margin-top:18px">Нямаш профил? Поискай от собственика.</p></div>`;
   $('#af').onsubmit=async e=>{e.preventDefault();
     const email=$('#em').value.trim(),password=$('#pw').value;
     if(mode==='in'){const{error}=await sb.auth.signInWithPassword({email,password});if(error)renderAuth('in','!'+(error.message.includes('confirm')?'Потвърди имейла си от линка, който получи.':'Грешен имейл или парола.'));}
@@ -655,11 +654,15 @@ function sofiaToISO(local){ // "YYYY-MM-DDTHH:MM" in Sofia -> ISO
 async function renderMore(){
   let team='';
   if(isOwner()){
-    const[{data:m},{data:inv}]=await Promise.all([sb.from('members').select('*'),sb.from('invites').select('*')]);
-    team=`<h2>Екип</h2><div class="card">${(m||[]).map(x=>`<div class="row" style="padding:6px 0"><div class="av" style="width:32px;height:32px">${esc((x.full_name||'?')[0])}</div><div style="flex:1">${esc(x.full_name)}<br><span>${x.roles.join(', ')}</span></div></div>`).join('')}
-     ${(inv||[]).map(i=>`<div class="mute" style="padding:4px 0">Поканен: ${esc(i.email)}</div>`).join('')}
-     <form id="invf"><label for="ie">Покани сетър по имейл</label><div class="row"><input id="ie" type="email" required placeholder="setter@email.com"><button class="btn pri">Покани</button></div></form>
-     <p class="mute" style="font-size:13px">След покана човекът се регистрира със същия имейл и влиза директно в екипа.</p></div>`;
+    const{data:m}=await sb.from('members').select('*').order('created_at');
+    team=`<h2>Екип</h2><div class="card" style="padding:4px 16px">${(m||[]).map(x=>`<div class="rv"><div class="row"><div class="av" style="width:36px;height:36px">${esc((x.full_name||'?')[0])}</div><div>${esc(x.full_name)}${x.active?'':' <span class="pill st-red" style="margin:0">спряна</span>'}<br><span class="mute" style="font-size:13px">${x.roles.includes('owner')?'собственик':'сетър'}</span></div></div>
+       ${x.user_id===S.user.id?'':`<div class="row" style="gap:6px"><button class="btn sm" data-pw="${x.user_id}">Парола</button><button class="btn sm" data-act="${x.user_id}" data-on="${x.active?0:1}">${x.active?'Спри':'Пусни'}</button></div>`}</div>`).join('')}</div>
+     <h2>Нов член на екипа</h2><div class="card"><form id="cmf">
+      <label for="cn" style="margin-top:0">Име</label><input id="cn" required autocomplete="off">
+      <label for="ce">Имейл</label><input id="ce" type="email" required autocomplete="off" autocapitalize="off">
+      <label for="cp">Парола</label><input id="cp" required minlength="6" autocomplete="new-password" placeholder="поне 6 символа">
+      <button class="btn pri full" style="margin-top:14px">Създай профил</button></form>
+      <p class="mute" style="font-size:13px">Без имейл за потвърждение. Дай ѝ имейла и паролата и тя влиза веднага.</p></div>`;
   }
   shell(`<h1>Още</h1>
    <div class="card"><b>${esc(S.me?.full_name)}</b><br><span>${esc(S.user.email)} · ${esc(S.me?.roles?.join(', '))}</span></div>
@@ -673,7 +676,12 @@ async function renderMore(){
   $('#bl').onchange=e=>{try{localStorage.setItem('booking_link',e.target.value.trim())}catch{};toast('Запазено')};
   $('#lo').onclick=()=>sb.auth.signOut();
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $('#invf')&&($('#invf').onsubmit=async e=>{e.preventDefault();await rpc('invite_member',{p_email:$('#ie').value,p_roles:['setter']});toast('Поканата е записана');renderMore()});
+  $('#cmf')&&($('#cmf').onsubmit=async e=>{e.preventDefault();const em=$('#ce').value.trim(),pw=$('#cp').value;
+    await rpc('create_member',{p_email:em,p_password:pw,p_name:$('#cn').value.trim(),p_roles:['setter']});S.team=null;
+    sheet(`<h3>Профилът е създаден</h3><p class="mute">Изпрати ѝ тези данни за вход:</p><div class="msg">${esc(location.origin)}\nИмейл: ${esc(em)}\nПарола: ${esc(pw)}</div><button class="btn pri full" id="cpy" style="margin-top:12px">Копирай</button>`,()=>{$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'\nИмейл: '+em+'\nПарола: '+pw);toast('Копирано')}catch{toast('Неуспешно копиране')}}});
+    renderMore()});
+  document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>sheet(`<h3>Нова парола</h3><form id="pwf"><input id="np" required minlength="6" placeholder="поне 6 символа" autocomplete="new-password"><button class="btn pri full" style="margin-top:12px">Запази</button></form>`,()=>{$('#pwf').onsubmit=async e=>{e.preventDefault();await rpc('set_member_password',{p_user:b.dataset.pw,p_password:$('#np').value});closeSheet();toast('Паролата е сменена')}}));
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{await rpc('set_member_active',{p_user:b.dataset.act,p_active:b.dataset.on==='1'});toast(b.dataset.on==='1'?'Пусната':'Спряна');renderMore()});
 }
 
 
