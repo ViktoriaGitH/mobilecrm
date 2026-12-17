@@ -189,11 +189,18 @@ const VARNAME={name:'име',goal:'желан резултат',problem:'осн�
 async function loadMe(){
   const{data}=await sb.from('members').select('*').eq('user_id',S.user.id).maybeSingle();S.me=data;
   const{data:o}=await sb.from('organizations').select('review_after_days').maybeSingle();S.reviewDays=o?.review_after_days||3;
+  GOALS=await loadGoals(S.user.id);
 }
 async function loadTasks(){
   let q=sb.from('tasks').select('*,lead:leads(*)').eq('status','open').lte('due_at',new Date(Date.now()+8*864e5).toISOString()).order('due_at');
-  if(!isOwner())q=q.eq('assignee',S.user.id);
+  if(!isOwner()||!S.teamView)q=q.eq('assignee',S.user.id);
   const{data}=await q;S.tasks=data||[];
+  if(isOwner()){
+    const[{count},{data:cs}]=await Promise.all([
+      sb.from('tasks').select('id',{count:'exact',head:true}).eq('status','open').neq('assignee',S.user.id).lte('due_at',new Date(Date.now()+8*864e5).toISOString()),
+      sb.from('leads').select('*').eq('status','booked').gte('appointment_at',sofiaToISO(dayKey(Date.now())+'T00:00')).lt('appointment_at',sofiaToISO(addDaysFrom(dayKey(Date.now()),2)+'T00:00')).order('appointment_at')]);
+    S.teamTaskCount=count||0;S.consultsSoon=cs||[];
+  }
   const t=dayKey(Date.now());
   const{data:done}=await sb.from('activities').select('type,milestone,created_at').gte('created_at',new Date(Date.now()-864e5*1.2).toISOString()).eq('actor',S.user.id);
   const today=(done||[]).filter(a=>dayKey(a.created_at)===t);
@@ -246,9 +253,9 @@ function shell(inner){
 }
 async function go(v,arg){if(v==='lead'&&S.view!=='lead')S.prev=S.view;S.view=v;if(v==='lead')S.lead=arg;await render();window.scrollTo(0,0)}
 async function render(){
-  if(S.view==='home'){await Promise.all([loadTasks(),loadCounts(),loadReviews()]);return renderHome()}
+  if(S.view==='home'){GOALS=await loadGoals(S.user.id);await Promise.all([loadTasks(),loadCounts(),loadReviews()]);return renderHome()}
   if(S.view==='tasks'){await loadTasks();return renderTasks()}
-  if(S.view==='track'){if(isOwner()&&!S.team){const{data}=await sb.from('members').select('user_id,full_name').eq('active',true);S.team=data||[]}await loadCounts();return renderTrack()}
+  if(S.view==='track'){GOALS=await loadGoals(S.trackUser||S.user.id);if(isOwner()&&!S.team){const{data}=await sb.from('members').select('user_id,full_name').eq('active',true);S.team=data||[]}await loadCounts();return renderTrack()}
   if(S.view==='crm'){await loadLeads();return renderCRM()}
   if(S.view==='lead')return renderLead(S.lead);
   if(S.view==='more')return renderMore();
@@ -262,7 +269,11 @@ async function render(){
 const METRICS=[
  ['out','Изпратени съобщения',[['out_new','Към нови последователи','първо съобщение'],['fu_out','Follow-ups','Seen без отговор']]],
  ['resp','Отговори',[['reply_new','От нови последователи'],['reply_fu','След follow-up']]]];
-const GOALS={out:70,fu:40,proposed:5,booked:2};
+const OLD_ROW=['reply_total','Отговори общо','за стари данни без разбивка'];
+const GOAL_DEF={out:70,fu:40,proposed:5,booked:2};
+const GOAL_LBL={out:'Съобщения към нови последователи',fu:'Follow-ups',proposed:'Предложени консултации',booked:'Запазени консултации'};
+let GOALS={...GOAL_DEF};
+async function loadGoals(uid){const{data}=await sb.from('kpi_targets').select('metric,value').eq('user_id',uid);const g={...GOAL_DEF};(data||[]).forEach(r=>g[r.metric]=r.value);return g}
 async function loadReviews(){
   const N=S.reviewDays||3,from=addDays(-14),to=addDays(-N);
   const[{data:c},{data:r}]=await Promise.all([
@@ -297,7 +308,7 @@ async function loadCounts(){
 const C=k=>S.counts?.[k]||0;
 const outTotal=()=>C('out_new')+C('out_old')+C('out_follower');
 const sentTotal=()=>outTotal()+C('fu_out');
-const repTotal=()=>C('reply_new')+C('reply_old')+C('reply_fu')+C('reply_first');
+const repTotal=()=>C('reply_new')+C('reply_old')+C('reply_fu')+C('reply_first')+C('reply_total');
 const SENT_GOAL=()=>GOALS.out+GOALS.fu;
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 function ring(v,max,size=108){const r=44,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);
@@ -315,7 +326,7 @@ function renderTrack(){
      <div><div class="lbl">Изпратени съобщения</div><div class="big" id="outbig">${out}<small> / ${SENT_GOAL()}</small></div></div></div>
     <div class="hstats"><div><b>${C('out_new')}</b><span>Нови</span></div><div><b>${C('fu_out')}</b><span>Follow-ups</span></div><div><b>${rep}</b><span>Отговори</span></div></div>
     <div class="hstats" style="margin-top:8px;grid-template-columns:1fr 1fr"><div><b>${pct(C('reply_new'),C('out_new'))}</b><span>Отговорили нови</span></div><div><b>${pct(C('reply_fu'),C('fu_out'))}</b><span>Отговорили след FU</span></div></div></div>
-   ${METRICS.map(g=>`<h2>${g[1]}</h2><div class="card" style="padding:4px 16px">${g[2].map(m=>`<div class="ctr" data-m="${m[0]}"><div class="nm">${m[1]}${m[2]?`<small>${m[2]}</small>`:''}</div>
+   ${METRICS.map(g=>`<h2>${g[1]}</h2><div class="card" style="padding:4px 16px">${(g[0]==='resp'&&isOwner()&&!today?[...g[2],OLD_ROW]:g[2]).map(m=>`<div class="ctr" data-m="${m[0]}"><div class="nm">${m[1]}${m[2]?`<small>${m[2]}</small>`:''}</div>
      <div class="ctl"><button data-d="-1" aria-label="минус 1">−</button><input inputmode="numeric" value="${C(m[0])}" aria-label="${m[1]}"><button class="p" data-d="1" aria-label="плюс 1">+</button><button class="t" data-d="10">+10</button></div></div>`).join('')}</div>`).join('')}
    <p class="mute" style="font-size:13px;margin-top:14px">Not Seen → нищо. Seen без отговор → един follow-up тук. Отговор с интерес → бутон + и влиза в CRM.</p>`);
   document.querySelectorAll('.ctr').forEach(row=>{
@@ -385,7 +396,33 @@ function bindTasks(){
 }
 
 /* ---------- today ---------- */
+function renderOwnerHome(){
+  const h=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'numeric',hour12:false}).format(new Date());
+  const greet=h<12?'Добро утро':h<18?'Добър ден':'Добър вечер';
+  const td=dayKey(Date.now());
+  const today=S.consultsSoon.filter(l=>dayKey(l.appointment_at)===td),tom=S.consultsSoon.filter(l=>dayKey(l.appointment_at)!==td);
+  const due=S.tasks.filter(t=>t.assignee===S.user.id&&['over','now','later'].includes(bucket(t))).sort((a,b)=>prio(a)-prio(b)||new Date(a.due_at)-new Date(b.due_at));
+  const cc=l=>`<div class="task" data-lead="${l.id}" style="cursor:pointer"><div class="row"><div class="av">${initial(l)}</div>
+    <div class="who"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)}${l.goal?' · '+esc(l.goal):''}</span></div>
+    <div class="meta" style="font-size:15px;color:var(--brand)">${fmtT(l.appointment_at)}</div></div>
+    ${l.problem?`<div class="mute" style="font-size:13px;margin-top:8px">Трудност: ${esc(l.problem)}</div>`:''}
+    <div class="more"><span class="pill" style="color:var(--mute);margin-top:4px">Затопли във Viber</span></div></div>`;
+  shell(`<div class="top"><div class="logo"><i>s</i>setter.</div><div class="av" style="width:36px;height:36px;border-radius:12px;font-size:14px">${esc((S.me?.full_name||'?')[0])}</div></div>
+   <p class="mute" style="margin:20px 0 0;text-transform:capitalize">${fmtLong(Date.now())}</p>
+   <h1>${greet}, ${esc((S.me?.full_name||'').split(' ')[0])}</h1>
+   <div class="hero"><div class="lbl">Консултации днес</div><div class="big">${today.length}</div>
+    <div class="hstats"><div><b>${tom.length}</b><span>Утре</span></div><div><b>${due.length}</b><span>Мои задачи</span></div><div><b>${S.teamTaskCount}</b><span>Задачи на екипа</span></div></div></div>
+   <h2>Консултации днес <small>${today.length}</small></h2>${today.map(cc).join('')||'<div class="card empty">Нямаш консултации днес.</div>'}
+   ${tom.length?`<h2>Утре <small>${tom.length}</small></h2>${tom.map(cc).join('')}`:''}
+   ${due.length?`<h2>Мои задачи <small>${due.length}</small></h2>${due.map(taskCard).join('')}`:''}
+   <button class="btn full" id="teamv" style="margin-top:14px">${S.teamView?'Скрий задачите на екипа':`Виж задачите на екипа (${S.teamTaskCount})`}</button>
+   ${S.teamView?`<h2>Задачи на екипа</h2>${S.tasks.filter(t=>t.assignee!==S.user.id).map(taskCard).join('')||'<div class="card empty">Няма.</div>'}`:''}`);
+  bindTasks();
+  document.querySelectorAll('.task[data-lead]').forEach(el=>el.onclick=()=>go('lead',el.dataset.lead));
+  $('#teamv').onclick=()=>{S.teamView=!S.teamView;render()};
+}
 function renderHome(){
+  if(isOwner())return renderOwnerHome();
   const h=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'numeric',hour12:false}).format(new Date());
   const greet=h<12?'Добро утро':h<18?'Добър ден':'Добър вечер';
   const st=S.todayStats||{};const out=outTotal(),rep=repTotal();
@@ -468,9 +505,11 @@ async function renderLead(id){
     <div><span>Първи контакт</span><br>${fmtD(l.created_at)}</div><div><span>Последна комуникация</span><br>${ago(l.last_contact_at)}</div>
     <div><span>Follow-ups</span><br>${l.followup_count}</div><div><span>Следващо действие</span><br>${nt?esc(nt.title)+' · '+fmtD(nt.due_at):'—'}</div>
     ${l.appointment_at?`<div style="grid-column:span 2"><span>Консултация</span><br><b>${fmtD(l.appointment_at)} в ${fmtT(l.appointment_at)}</b></div>`:''}</div></div>
-   <h2>След консултация</h2><div class="qa">
-     <button class="btn pri" data-s="client">Записал програма</button><button class="btn" data-s="declined" style="color:var(--red)">Отказ</button>
+   <h2>Консултация</h2><div class="qa">
+     <button class="btn pri" data-s="client">Записала програма</button><button class="btn" data-s="declined" style="color:var(--red)">Отказ</button>
+     <button class="btn soft" data-s="booked">${l.status==='booked'?'Пренасрочи':'Запази час'}</button><button class="btn soft" data-s="no_show">Не се яви</button>
      <button class="btn soft" data-s="waiting">Чакаме решение</button><button class="btn soft" data-s="postponed">По-късен етап</button></div>
+   <p class="mute" style="font-size:12.5px;margin:8px 0 0">„Не се яви“ връща човека при сетъра със задача да ѝ пише в Instagram.</p>
    ${isOwner()&&sales.length?`<div class="card" style="margin-top:10px">${sales.map(x=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><b>${esc(x.package)}</b> <span class="mute">${fmtD(x.closed_at)}</span></span><b>${money(x.amount)}</b></div>`).join('')}</div>`:''}
    <h2>Квалификация <small>незадължително</small></h2>
    <div class="card"><form id="qf">
@@ -611,7 +650,7 @@ async function changeStatus(l,s){
 }
 function openBooked(l){
   const d=new Date(Date.now()+864e5);const def=dayKey(d)+'T18:00';
-  sheet(`<h3>Запазена консултация</h3><form id="bf"><label for="dt">Дата и час</label><input id="dt" type="datetime-local" value="${def}" required>
+  sheet(`<h3>${l.status==='booked'?'Пренасрочване':'Запазена консултация'}</h3><form id="bf"><label for="dt">Дата и час</label><input id="dt" type="datetime-local" value="${def}" required>
    <label>Как е записан часът</label><div class="chips"><button type="button" class="chip on" data-v="link">През линк</button><button type="button" class="chip" data-v="manual">Ръчно</button></div>
    <button class="btn pri full" style="margin-top:16px">Запази</button></form>
    <p class="mute" style="font-size:13px">Ще се създадат задачи: потвърждение, видео, напомняне 24ч преди и в деня.</p>`,()=>{
@@ -790,12 +829,13 @@ async function renderStats(){
   let sq=sb.from('sales').select('amount,setter_id,closed_at').gte('closed_at',sofiaToISO(from+'T00:00')).lt('closed_at',sofiaToISO(addDaysFrom(to,1)+'T00:00'));
   if(who!=='all'){cq=cq.eq('user_id',who);sq=sq.eq('setter_id',who)}
   const[{data:c},{data:a},{data:sl},{data:team}]=await Promise.all([cq,aq,sq,sb.from('members').select('user_id,full_name')]);
+  const goalsW=who!=='all'?await loadGoals(who):null;
   const acts=(a||[]).filter(x=>who==='all'||x.lead?.setter_id===who);
   const M={};(c||[]).forEach(r=>M[r.metric]=(M[r.metric]||0)+r.value);
   const k=x=>M[x]||0;const ms=x=>acts.filter(y=>y.milestone===x).length;
-  const out=k('out_new')+k('out_old')+k('out_follower'),fu=k('fu_out'),rn=k('reply_new')+k('reply_old')+k('reply_first'),rf=k('reply_fu');
+  const out=k('out_new')+k('out_old')+k('out_follower'),fu=k('fu_out'),rn=k('reply_new')+k('reply_old')+k('reply_first'),rf=k('reply_fu'),rt=k('reply_total'),rall=rn+rf+rt;
   const leads=ms('lead_from_outbound')+ms('inbound')+ms('imported'),prop=ms('proposed'),acc=ms('accepted'),link=ms('link_sent'),book=ms('booked'),att=ms('attended'),noshow=ms('no_show'),sales=(sl||[]).length,rev=(sl||[]).reduce((t,x)=>t+ +x.amount,0);
-  const funnel=[['Изпратени (нови + FU)',out+fu],['Отговори',rn+rf],['Lead-ове в CRM',leads],['Предложени консултации',prop],['Изпратени линкове',link],['Запазени консултации',book],['Проведени',att],['Продажби',sales]];
+  const funnel=[['Изпратени (нови + FU)',out+fu],['Отговори',rall],['Lead-ове в CRM',leads],['Предложени консултации',prop],['Изпратени линкове',link],['Запазени консултации',book],['Проведени',att],['Продажби',sales]];
   const mx=Math.max(1,...funnel.map(f=>f[1]));
   const days={};(c||[]).forEach(r=>{const d=days[r.day]||(days[r.day]={});d[r.metric]=(d[r.metric]||0)+r.value});
   const dk=Object.keys(days).sort().reverse();
@@ -805,17 +845,21 @@ async function renderStats(){
    ${P==='custom'?`<div class="grid2" style="margin-top:6px"><input type="date" id="sf" value="${from}"><input type="date" id="st" value="${to}"></div>`:''}
    <div class="filters"><button class="chip ${who==='all'?'on':''}" data-w="all">Целият екип</button>${(team||[]).map(t=>`<button class="chip ${who===t.user_id?'on':''}" data-w="${t.user_id}">${esc(t.full_name)}</button>`).join('')}</div>
    <div class="hero"><div class="lbl">${fmtD(from+'T12:00Z')} – ${fmtD(to+'T12:00Z')}</div><div class="big">${out+fu}<small> съобщения</small></div>
-    <div class="hstats"><div><b>${rn+rf}</b><span>Отговори</span></div><div><b>${book}</b><span>Консултации</span></div><div><b>${money(rev)}</b><span>Оборот</span></div></div></div>
+    <div class="hstats"><div><b>${rall}</b><span>Отговори</span></div><div><b>${book}</b><span>Консултации</span></div><button id="gorev" style="all:unset;cursor:pointer;background:rgba(255,255,255,.08);border-radius:16px;padding:10px"><b style="display:block;font-size:20px">${money(rev)}</b><span style="font-size:12px;opacity:.75">Оборот ›</span></button></div></div>
+   <h2>Числа за периода</h2><div class="card" style="padding:4px 16px">${[['Съобщения към нови последователи',out],['Follow-ups',fu],['Отговорили нови',rn],['Отговорили след follow-up',rf],...(rt?[['Отговори без разбивка (стари данни)',rt]]:[]),['Добавени в CRM',leads],['Предложени консултации',prop],['Изпратени линкове',link],['Запазени консултации',book],['Проведени',att],['Не се явили',noshow],['Записали програма',sales]].map(r=>`<div class="rv" style="padding:9px 0"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+   ${who!=='all'?`<h2>Дневни цели <small>${esc((team||[]).find(t=>t.user_id===who)?.full_name||'')}</small></h2><div class="card" style="padding:4px 16px">${Object.keys(GOAL_DEF).map(m=>`<div class="rv"><span>${GOAL_LBL[m]}</span><input data-goal="${m}" value="${goalsW[m]}" inputmode="numeric" style="width:70px;text-align:center;font-weight:800"></div>`).join('')}<p class="mute" style="font-size:12.5px">Записва се веднага. Тя ги вижда на началния си екран.</p></div>`:`<p class="mute" style="font-size:13px;margin-top:14px">Избери сетър горе, за да видиш и смениш дневните ѝ цели.</p>`}
    <h2>Фуния</h2><div class="card">${funnel.map((f,i)=>`<div class="goal" style="margin-top:${i?10:0}px"><span>${f[0]}</span><b>${f[1]}${i?` <span class="mute" style="font-weight:500">${pct(f[1],funnel[i-1][1])}</span>`:''}</b><div class="bar"><span style="width:${f[1]/mx*100}%"></span></div></div>`).join('')}</div>
    <h2>Проценти</h2><div class="card"><div class="grid2">
     ${rate('Отговорили нови',pct(rn,out))}${rate('Отговорили след FU',pct(rf,fu))}${rate('Общ response rate',pct(rn+rf,out+fu))}${rate('Отговор → CRM',pct(leads,rn+rf))}
     ${rate('Предложени → записани',pct(book,prop))}${rate('Линк → записани',pct(book,link))}${rate('Show-up',pct(att,att+noshow))}${rate('Closing',pct(sales,att))}</div>
     <p class="mute" style="font-size:12px;margin:10px 0 0">Оперативни съотношения за периода. Отговорите може да са на съобщения от предишни дни.</p></div>
-   <h2>По дни</h2><div class="card" style="padding:4px 16px">${dk.map(d=>{const x=days[d];const o=(x.out_new||0)+(x.out_old||0)+(x.out_follower||0);return `<div class="rv"><span><b>${new Intl.DateTimeFormat('bg-BG',{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'))}</b><br><span class="mute" style="font-size:13px">${o} нови · ${x.fu_out||0} FU · ${(x.reply_new||0)+(x.reply_old||0)+(x.reply_first||0)}+${x.reply_fu||0} отг.</span></span><button class="btn sm" data-ed="${d}">Редактирай</button></div>`}).join('')||'<div class="empty">Няма въведени дни.</div>'}</div>`);
+   <h2>По дни</h2><div class="card" style="padding:4px 16px">${dk.map(d=>{const x=days[d];const o=(x.out_new||0)+(x.out_old||0)+(x.out_follower||0);return `<div class="rv"><span><b>${new Intl.DateTimeFormat('bg-BG',{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00Z'))}</b><br><span class="mute" style="font-size:13px">${o} нови · ${x.fu_out||0} FU · ${(x.reply_new||0)+(x.reply_old||0)+(x.reply_first||0)} отг. нови · ${x.reply_fu||0} отг. FU${x.reply_total?' · '+x.reply_total+' отг. общо':''}</span></span><button class="btn sm" data-ed="${d}">Редактирай</button></div>`}).join('')||'<div class="empty">Няма въведени дни.</div>'}</div>`);
   $('#bk').onclick=()=>go('more');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.statP=b.dataset.p;renderStats()});
   document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.statWho=b.dataset.w;renderStats()});
   $('#sf')&&($('#sf').onchange=e=>{S.statFrom=e.target.value;renderStats()});$('#st')&&($('#st').onchange=e=>{S.statTo=e.target.value;renderStats()});
+  $('#gorev').onclick=()=>go('sales');
+  document.querySelectorAll('[data-goal]').forEach(i=>i.onchange=async()=>{await rpc('set_target',{p_user:who,p_metric:i.dataset.goal,p_value:Math.max(0,parseInt(i.value)||0)});toast('Целта е запазена')});
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{S.trackDay=b.dataset.ed;if(who!=='all')S.trackUser=who;go('track')});
 }
 const addDaysFrom=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
