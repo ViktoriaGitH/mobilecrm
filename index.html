@@ -148,10 +148,10 @@ const STATUSES=[
 ['new','Нов контакт','grey'],['no_reply','Няма отговор','grey'],['replied','Получен отговор','blue'],['active','В активен разговор','blue'],
 ['ghosted','Спряла да отговаря','blue'],['qualified','Квалифицирана','blue'],['proposed','Предложена консултация','orange'],['link_sent','Изпратен линк','purple'],
 ['accepted','Приета консултация','orange'],['booked','Запазена консултация','green'],['attended','Проведена консултация','green'],['client','Записал програма','green'],['waiting','Чакаме решение','orange'],['postponed','По-късен етап','orange'],
-['declined','Отказала','red'],['unqualified','Неквалифицирана','red'],['no_show','Не се е явила','red'],['cancelled','Отменена консултация','red'],['archived','Архивирана','grey']];
+['declined','Отказала','red'],['unqualified','Неквалифицирана','red'],['no_show','Не се е явила','red'],['cancelled','Отменена консултация','red'],['events','За събития','purple'],['archived','Архивирана','grey']];
 const ST=Object.fromEntries(STATUSES.map(s=>[s[0],{l:s[1],c:s[2]}]));
-const PICK=['active','ghosted','qualified','proposed','accepted','link_sent','booked','attended','client','waiting','postponed','declined','unqualified','cancelled','no_show','archived'];
-const SOURCES=[['new_follower','Нов последовател'],['old_follower','Стар последовател'],['followup','След follow-up'],['old_chat','Стар разговор'],['reel_like','Like на Reel'],['story','Реакция на Story'],['comment','Коментар'],['inbound','Входящо съобщение'],['cold','Студен контакт'],['old_lead','Стар клиент'],['referral','Препоръка'],['other','Друго']];
+const PICK=['active','ghosted','qualified','proposed','accepted','link_sent','booked','attended','client','waiting','postponed','declined','unqualified','cancelled','no_show','events','archived'];
+const SOURCES=[['new_follower','Нов последовател'],['old_follower','Стар последовател'],['followup','След follow-up'],['old_chat','Стар разговор'],['event','За събития'],['reel_like','Like на Reel'],['story','Реакция на Story'],['comment','Коментар'],['inbound','Входящо съобщение'],['cold','Студен контакт'],['old_lead','Стар клиент'],['referral','Препоръка'],['other','Друго']];
 const SRC=Object.fromEntries(SOURCES);
 const ACT={reply_received:'Получен отговор',reply_sent:'Изпратен отговор',created:'Добавен в CRM',status:'Смяна на статус',followup_sent:'Изпратен follow-up',followup_skipped:'Пропуснат follow-up',task_done:'Изпълнена задача',tracking_ended:'Приключено проследяване',snoozed:'Отложена задача',note:'Бележка',undo:'Отменено действие',milestone:null};
 
@@ -458,21 +458,22 @@ function renderTasks(){
 }
 
 /* ---------- CRM ---------- */
-const FILTERS=[['all','Всички'],['active','Разговор'],['proposed','Предложена'],['link_sent','Линк'],['booked','Записани'],['client','Клиенти'],['closed','Затворени']];
+const FILTERS=[['all','Всички'],['active','Разговор'],['proposed','Предложена'],['link_sent','Линк'],['booked','Записани'],['client','Клиенти'],['events','Събития'],['closed','Затворени']];
 function renderCRM(){
   const q=S.q.toLowerCase();
   const list=S.leads.filter(l=>{
-    if(q&&!(l.username.includes(q)||(l.name||'').toLowerCase().includes(q)))return false;
-    if(S.filter==='all')return l.status!=='archived';
+    if(q&&!(l.username.includes(q)||(l.name||'').toLowerCase().includes(q)||(l.city||'').toLowerCase().includes(q)))return false;
+    if(S.filter!=='events'&&S.filter!=='all'&&l.status==='events')return false;
+    if(S.filter==='all')return !['archived','events'].includes(l.status);
     if(S.filter==='active')return['replied','active','ghosted','qualified'].includes(l.status);
     if(S.filter==='proposed')return['proposed','accepted'].includes(l.status);
     if(S.filter==='closed')return['declined','unqualified','archived','no_show','cancelled'].includes(l.status);
     return l.status===S.filter;});
   shell(`<h1>Контакти</h1><p class="mute">${S.leads.length} общо${isOwner()?' · виждаш целия екип':''}</p>
-   <div class="search"><input id="q" placeholder="Търси по име или @username" value="${esc(S.q)}" autocomplete="off"></div>
+   <div class="search"><input id="q" placeholder="Търси по име, @username или град" value="${esc(S.q)}" autocomplete="off"></div>
    <div class="filters">${FILTERS.map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
    <div id="list" style="margin-top:8px">${list.map(l=>`<div class="task" data-lead="${l.id}" style="cursor:pointer"><div class="row"><div class="av">${initial(l)}</div>
-     <div class="who"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)} · ${esc(SRC[l.source]||l.source)}</span></div>
+     <div class="who"><b>${esc(l.name||l.username)}</b><span>@${esc(l.username)} · ${l.city?'📍 '+esc(l.city):esc(SRC[l.source]||l.source)}</span></div>
      <div class="meta">${ago(l.last_contact_at)}<br>FU: ${l.followup_count}</div></div>${pill(l.status)}</div>`).join('')||'<div class="card empty">Няма контакти тук.</div>'}</div>`);
   const qi=$('#q');qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;renderCRM();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderCRM()});
@@ -517,6 +518,7 @@ async function renderLead(id){
     <label for="f_goal">Желан резултат</label><input id="f_goal" value="${esc(l.goal)}" placeholder="напр. да свали 5 кг">
     <label for="f_situation">Текуща ситуация</label><input id="f_situation" value="${esc(l.situation)}">
     <label for="f_problem">Основна трудност</label><input id="f_problem" value="${esc(l.problem)}">
+    <label for="f_city">Град</label><input id="f_city" value="${esc(l.city)}" placeholder="за покани за събития">
     <button class="btn soft full" style="margin-top:12px">Запази</button></form></div>
    <h2>Хронология</h2>
    <div class="card"><form id="nf" class="row"><input id="note" placeholder="Добави бележка…"><button class="btn pri">+</button></form>
@@ -526,7 +528,7 @@ async function renderLead(id){
   document.querySelectorAll('.qa [data-s]').forEach(b=>b.onclick=()=>changeStatus(l,b.dataset.s));
   document.querySelectorAll('.qa [data-l]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rpc('log_action',{p_lead:l.id,p_type:b.dataset.l});toast(b.textContent+' ✓'+(b.dataset.l==='reply_received'?' · старите follow-ups са отменени':''));renderLead(l.id)});
   $('#tonote').onclick=()=>{$('#note').focus();$('#note').scrollIntoView({block:'center'})};
-  $('#qf').onsubmit=async e=>{e.preventDefault();await rpc('update_lead',{p_lead:l.id,p_fields:{name:$('#f_name').value,goal:$('#f_goal').value,situation:$('#f_situation').value,problem:$('#f_problem').value}});toast('Запазено')};
+  $('#qf').onsubmit=async e=>{e.preventDefault();await rpc('update_lead',{p_lead:l.id,p_fields:{name:$('#f_name').value,goal:$('#f_goal').value,situation:$('#f_situation').value,problem:$('#f_problem').value,city:$('#f_city').value}});toast('Запазено')};
   $('#nf').onsubmit=async e=>{e.preventDefault();const v=$('#note').value.trim();if(!v)return;await rpc('add_note',{p_lead:l.id,p_text:v});renderLead(l.id)};
 }
 
@@ -538,7 +540,7 @@ function sheet(html,onMount){
 }
 const closeSheet=()=>$('#layer').innerHTML='';
 
-const KINDS=[['new','Нов последовател','first','new_follower'],['reel','От Reels','first','reel_like'],['in','Писа ми първа','inbound','inbound'],['chat','Стар разговор','old_chat','old_chat']];
+const KINDS=[['new','Нов последовател','first','new_follower'],['reel','От Reels','first','reel_like'],['in','Писа ми първа','inbound','inbound'],['chat','Стар разговор','old_chat','old_chat'],['event','Не е за консултация · за събития','event','event']];
 async function openAdd(){
   const own=isOwner();
   let kind=own?'chat':'new',setter=S.user.id;
@@ -552,6 +554,7 @@ async function openAdd(){
    <label>Откъде е</label><div class="chips" id="kind">${kinds.map(k=>`<button type="button" class="chip ${k[0]===kind?'on':''}" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
    <div id="fuw"><label>Отговори на</label><div class="seg" id="rp"><button type="button" class="chip on" data-r="first">Първото съобщение</button><button type="button" class="chip" data-r="followup">Follow-up</button></div></div>
    ${own&&team.length>1?`<label>Кой ще я води</label><div class="chips" id="who">${team.map(m=>`<button type="button" class="chip ${m.user_id===setter?'on':''}" data-u="${m.user_id}">${esc(m.user_id===S.user.id?'Аз':m.full_name)}</button>`).join('')}</div>`:''}
+   <div id="cityw" hidden><label for="ct">Град</label><input id="ct" autocomplete="off" placeholder="напр. София"><p class="mute" style="font-size:12.5px;margin:6px 0 0">Влиза със статус „За събития“, без follow-ups. Ще я каним на събития на живо.</p></div>
    <label for="nm">Име <span style="font-weight:500">(незадължително)</span></label><input id="nm" autocomplete="off">
    ${own?'<label for="nt">Бележка за сетъра <span style="font-weight:500">(незадължително)</span></label><textarea id="nt" placeholder="напр. писахме си през май, искаше да започне след празниците"></textarea>':''}
    <button class="btn pri full" style="margin-top:18px">Запази и добави следващ</button>
@@ -566,17 +569,17 @@ async function openAdd(){
     u.oninput=()=>{clearTimeout(timer);timer=setTimeout(check,250)};
     $('#paste').onclick=async()=>{try{u.value=await navigator.clipboard.readText();check()}catch{toast('Задръж в полето и избери „Постави“')}};
     const pick=(sel,attr,set)=>document.querySelectorAll(sel+' .chip').forEach(c=>c.onclick=()=>{set(c.dataset[attr]);document.querySelectorAll(sel+' .chip').forEach(x=>x.classList.toggle('on',x===c))});
-    let rp='first';pick('#kind','k',v=>{kind=v;$('#fuw').hidden=!['new','reel'].includes(v)});pick('#rp','r',v=>rp=v);$('#fuw').hidden=!['new','reel'].includes(kind);pick('#who','u',v=>setter=v);
+    let rp='first';pick('#kind','k',v=>{kind=v;$('#fuw').hidden=!['new','reel'].includes(v);$('#cityw').hidden=v!=='event';$('#ct').required=v==='event'});pick('#rp','r',v=>rp=v);$('#fuw').hidden=!['new','reel'].includes(kind);pick('#who','u',v=>setter=v);
     const save=async(close)=>{
       if(S.busy)return;S.busy=true;
       const k=KINDS.find(x=>x[0]===kind);
-      try{const r=await rpc('add_lead',{p_input:u.value,p_source:k[3],p_name:$('#nm').value||null,p_reply:k[2]==='first'?rp:k[2],p_setter:own&&setter!==S.user.id?setter:null,p_note:$('#nt')?.value||null});
+      try{const r=await rpc('add_lead',{p_input:u.value,p_source:k[3],p_name:$('#nm').value||null,p_reply:k[2]==='first'?rp:k[2],p_setter:own&&setter!==S.user.id?setter:null,p_note:$('#nt')?.value||null,p_city:kind==='event'?$('#ct').value:null});
         if(r.error){$('#dup').innerHTML=`<div class="warnbox">${esc(r.error)}</div>`;return}
         if(r.duplicate){$('#dup').innerHTML=`<div class="warnbox">@${esc(r.username)} вече е в CRM${r.visible?'':' при друг сетър'}.</div>`;return}
         count++;
-        const hint=kind==='chat'?'Сетърът има задача да ѝ пише.':'Маркирай разговора като LEADS / CRM в Instagram.';
+        const hint=kind==='event'?'Записана за събития.':kind==='chat'?'Сетърът има задача да ѝ пише.':'Маркирай разговора като LEADS / CRM в Instagram.';
         if(close){closeSheet();toast('В CRM е. '+hint);render();return}
-        u.value='';$('#nm').value='';if($('#nt'))$('#nt').value='';$('#dup').innerHTML='';u.focus();
+        u.value='';$('#nm').value='';$('#ct').value='';if($('#nt'))$('#nt').value='';$('#dup').innerHTML='';u.focus();
         $('#added').innerHTML=`<div class="okbox">✓ @${esc(r.username)} е в CRM · ${count} в тази серия<br><small>${hint}</small></div>`;
       }finally{S.busy=false}};
     $('#addf').onsubmit=e=>{e.preventDefault();save(false)};
@@ -640,6 +643,7 @@ function openStatus(l){
 }
 
 async function changeStatus(l,s){
+  if(s==='events')return openCity(l);
   if(s==='client'&&isOwner())return openSale(l);
   if(s==='booked')return openBooked(l);
   if(s==='postponed')return openPostpone(l);
@@ -647,6 +651,12 @@ async function changeStatus(l,s){
   await rpc('set_status',{p_lead:l.id,p_status:s,p_payload:{}});
   toast('Статус: '+ST[s].l+(['no_reply','ghosted','proposed','link_sent'].includes(s)?' · follow-up е насрочен':['declined','unqualified','archived'].includes(s)?' · follow-ups са спрени':''));
   render();
+}
+function openCity(l){
+  sheet(`<h3>За събития · @${esc(l.username)}</h3><p class="mute" style="margin-top:-6px">Не е за консултация. Спират всички follow-ups.</p><form id="cf"><label for="cy">Град</label><input id="cy" required value="${esc(l.city)}" placeholder="напр. Пловдив"><button class="btn pri full" style="margin-top:14px">Запази</button></form>`,()=>{
+    setTimeout(()=>$('#cy').focus(),60);
+    $('#cf').onsubmit=async e=>{e.preventDefault();await rpc('update_lead',{p_lead:l.id,p_fields:{city:$('#cy').value}});await rpc('set_status',{p_lead:l.id,p_status:'events',p_payload:{}});closeSheet();toast('Записана за събития');render()};
+  });
 }
 function openBooked(l){
   const d=new Date(Date.now()+864e5);const def=dayKey(d)+'T18:00';
